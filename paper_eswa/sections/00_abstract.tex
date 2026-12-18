@@ -1,0 +1,23 @@
+% Abstract (<= 250 words, ESWA). Numbers: numbers.tex.
+\begin{abstract}
+Vision-language models are entering question-answering systems for remote sensing imagery, where an adversary can craft
+a perturbation on an open model and submit it to a deployed one. A defender who must decide which answers need
+protection does not know the adversary's model, whereas existing transferability predictors read the source model or the
+attacked image. We propose target-fragility screening (TFS), which ranks the question--image pairs of a deployed model by
+transfer risk before any attack, using only that model: its clean decision margin and its flip rate under random sign
+noise at the expected budget, with settings selected on calibration images and frozen by hash. On six models from three
+vision-encoder families, under encoder-level and end-to-end transfer attacks on EarthVQA yes/no questions, the margin
+and noise scores outperformed the best of six trivial baselines in \nSupThree{} and \nSupFour{} of $24$ cross-encoder
+pairs, whereas spectral summaries of the source Jacobian did so in none. The margin score remained superior in
+\nIvSupThree{} of \nIvTestedThree{} pairs on a held-out model family, and both scores generalised to geographically
+separated RSVQA-LR tiles. Surrogates that keep the value distribution and spectrum of each perturbation but not its
+adversarial structure reproduced a median of \nSurShareMedian{} of the cross-encoder flips; TFS tracked this fragility
+rather than the adversarial excess, which grew within encoder families, at matching input resolutions and under
+transfer-enhanced attacks. TFS thus screens a deployed model's answers without knowing the adversary and complements
+evaluations with the strongest transfer attacks.
+\end{abstract}
+
+\begin{keyword}
+Adversarial transferability \sep Vision-language models \sep Remote sensing \sep Visual question answering \sep
+Risk screening \sep Robustness evaluation
+\end{keyword}

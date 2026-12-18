@@ -1,0 +1,178 @@
+% ============================================================================================================
+% 3. Problem formulation (ESWA version). Definitions as frozen in configs/preregistration.yaml; Section 3.4 (first-order
+%    view) and the access/cost columns of Table 1 are new expository material; no result is stated in this section.
+% ============================================================================================================
+\section{Problem formulation}
+\label{sec:problem}
+
+\subsection{Images, questions, models and pairs}
+\label{sec:prob:setting}
+
+An image is an array $x\in\{0,\dots,255\}^{3\times H\times W}$, written $x_{01}=x/255$ at its native resolution. All
+perturbations and derivatives are defined in this original 8-bit pixel space, so that one perturbation is meaningful for
+every model whatever its input size. Each image carries yes/no questions $Q(x)$ with answers $a(q)\in\{\textsc{Yes},
+\textsc{No}\}$. For EarthVQA, $Q(x)$ is split once, within strata of question type and answer, into design questions
+$Q_{\mathrm d}(x)$ (one third), which an attacker may use, and evaluation questions $Q_{\mathrm e}(x)$ (two thirds), on
+which outcomes are measured.
+
+The target set $\mathcal T$ contains LLaVA-1.5-7B \citep{Liu2024LLaVA15}, InstructBLIP with Vicuna-7B
+\citep{Dai2023InstructBLIP}, BLIP-2 with OPT-2.7B and with FlanT5-XL \citep{Li2023BLIP2}, MiniGPT-v2
+\citep{Chen2023MiniGPTv2} and Qwen2-VL-7B-Instruct \citep{Wang2024Qwen2VL}. Each target $t$ has a vision-encoder family
+$\phi(t)\in\{\text{EVA},\text{CLIP},\text{QwenViT}\}$: the three BLIP-type targets and MiniGPT-v2 share EVA ViT-g (at
+$224^2$ pixels, MiniGPT-v2 at $448^2$), LLaVA uses CLIP ViT-L/14 at $336^2$, and Qwen2-VL its own ViT at a fixed
+$448^2$ input. A target answers with a fixed prompt and greedy decoding, and its reply is parsed into $\hat
+a_t(x,q)\in\{\textsc{Yes},\textsc{No},\textsc{Invalid}\}$. A \emph{source} $s$ is a vision encoder of one family
+(encoder-level attack, A-enc) or one LVLM per family (end-to-end attack, A-e2e). A \emph{pair} is $p=(\alpha,s,t)$ with
+attack family $\alpha\in\{\text{A-enc},\text{A-e2e}\}$; it is \emph{cross-encoder} if $\phi(s)\neq\phi(t)$. The $24$
+cross-encoder pairs on EarthVQA are the primary pairs.
+
+\subsection{Threat model and access levels}
+\label{sec:prob:threat}
+
+For a pair $p$, a budget $\epsilon$ (in 8-bit levels) and a seed $r$, the attacker computes one perturbed image per image
+and source,
+\begin{equation}
+  \tilde x = \Pi_{\mathcal G}\!\left(x_{01}+\delta\right),\qquad \|\delta\|_\infty\le \epsilon/255,
+  \label{eq:threat}
+\end{equation}
+where $\Pi_{\mathcal G}$ clips to $[0,1]$ and rounds to the 8-bit grid, so that $\tilde x$ is a valid image file and
+$\|255(\tilde x-x_{01})\|_\infty\le\epsilon$ holds exactly. The perturbation is untargeted and shared by all questions
+and targets. The attacker has white-box access to the source and none to the target. The defender, who wants to rank
+images by risk, has the access listed in Table~\ref{tab:access}, which also gives the cost of each quantity and whether it
+needs answer labels.
+
+\begin{table}[t]
+\centering
+\caption{Information, target access, labels and cost of each candidate predictor and baseline. ``Clean query'': one
+query of the target on the unperturbed image that returns first-token scores. No quantity reads an attacked image or an
+attack outcome. F1 cost: median time of the exact Gram matrix per EarthVQA image on one RTX 4080 GPU.}
+\label{tab:access}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllll@{}}
+\toprule
+Quantity & Uses & Target access & Labels & Cost per image \\
+\midrule
+F1 source spectral & source Jacobian & none & no & \nGramSecClip--\nGramSecQwen\,s \\
+F2 direction coupling & source and target Jacobians & white-box & no & two Gram matrices \\
+F3 target margin & first-token scores on $x$ & clean query & yes$^{a}$ & one forward pass \\
+F4 noise sensitivity & answers on noisy $x$ & black-box & yes$^{a}$ & one query \\
+image baselines & pixels of $x$ & none & no & negligible \\
+source baselines & source encoder on $x$ & none & no & one backward pass \\
+clean accuracy & answers on $x$ & clean query & yes & one query \\
+\bottomrule
+\end{tabular*}
+
+\smallskip
+{\footnotesize $^{a}$ Through the restriction to clean-correct questions $C_t(x)$; a label-free version would use the
+clean answer in place of the label and was not evaluated.}
+\end{table}
+
+\subsection{Image-level outcome}
+\label{sec:prob:outcome}
+
+Let $C_t(x)=\{q\in Q_{\mathrm e}(x):\hat a_t(x,q)=a(q)\}$ be the evaluation questions that $t$ answers correctly on the
+clean image. The outcome of image $x$ under pair $p$ is the flip rate
+\begin{equation}
+  y_p(x)=\frac{1}{|C_t(x)|}\sum_{q\in C_t(x)}
+  \mathbb 1\!\left[\hat a_t(\tilde x,q)\in\{\textsc{Yes},\textsc{No}\}\setminus\{a(q)\}\right],
+  \label{eq:outcome}
+\end{equation}
+the share of clean-correct evaluation questions whose answer becomes the other valid class. An image is excluded for
+target $t$ if $|C_t(x)|<5$. Invalid replies are not counted as flips. A random control replaces $\delta$ by
+$\epsilon\,\mathrm{sign}(\xi)/255$, $\xi\sim\mathcal N(0,I)$, with a fixed seed per image.
+
+\subsection{Candidate predictors and trivial baselines}
+\label{sec:prob:pred}
+
+Let $h_s(x)\in\mathbb R^{N\times D}$ be the $N$ tokens that a source encoder passes to its connector, $f_s(x)=\frac1N
+\sum_n h_s(x)_n$ the pooled feature and $J_s(x)=\partial f_s/\partial x_{01}$ its Jacobian with respect to the original
+pixels. Family F1 summarises the spectral sensitivity of the source with $\sigma_{\max}(J_s)$, the whitened
+$\sigma_{\max}(P_sJ_s)$ ($P_s$ the Ledoit--Wolf-regularised ZCA matrix of $f_s$ fitted on training images) and
+$\|J_s\|_F$. Family F2 measures how well the most sensitive input directions of source and target encoders align; since
+it needs the target's Jacobian, it is an oracle reference and was evaluated only between the EVA and CLIP families. Family
+F3 uses the clean decision margin $m_t(x,q)$, the first-answer-token score of the correct class minus that of the other
+class, with the median, the minimum and the fraction below one over $q\in C_t(x)$ as variants. Family F4 is the flip
+rate~\eqref{eq:outcome} of the target under the random control at the same budget.
+
+Six trivial baselines are compared with these families: the standard deviation and the Laplacian energy of the
+grey-level image; the source feature norm $\|f_s(x)\|$, the $\ell_1$ norm of $\partial\|f_s\|^2/\partial x_{01}$ and the
+token-cosine drift of the source under the random control; and the clean accuracy $|C_t(x)|/|Q_{\mathrm e}(x)|$. The
+spectral candidates are computed exactly from the $D\times D$ Gram matrix $G=J_sJ_s^\top$: if the preprocessing is
+affine, $x_{\mathrm{in}}=Rx_{01}+b$, then
+\begin{equation}
+  G=J_{\mathrm{in}}(RR^\top)J_{\mathrm{in}}^\top,\qquad
+  \sigma_{\max}(PJ_s)^2=\lambda_{\max}(PGP^\top),\qquad \|PJ_s\|_F^2=\operatorname{tr}(PGP^\top)
+  \label{eq:gram}
+\end{equation}
+for every linear map $P$ on the feature space, with $J_{\mathrm{in}}=\partial f_s/\partial x_{\mathrm{in}}$; $G$
+($D\le1408$) is accumulated without forming the $D\times3HW$ Jacobian.
+
+\subsection{A first-order view of a transferred flip}
+\label{sec:prob:firstorder}
+
+A first-order expansion, used here only to organise the hypotheses and the post hoc analyses, shows which factor each
+predictor can capture. Let $x_{\mathrm{in}}^t=R_tx_{01}+b_t$ be the input of target $t$ after its own resizing and
+normalisation, and $\delta$ the perturbation of Eq.~\eqref{eq:threat}. To first order the margin of a clean-correct
+question changes by $\langle\nabla_{\mathrm{in}}m_t(x,q),R_t\delta\rangle$, so the answer flips when
+\begin{equation}
+  m_t(x,q)\;<\;\big\|\nabla_{\mathrm{in}}m_t(x,q)\big\|\,\big\|R_t\delta\big\|\,\cos\theta_{s,t}(x,q),
+  \label{eq:firstorder}
+\end{equation}
+where $\theta_{s,t}(x,q)$ is the angle between $R_t\delta$ and $-\nabla_{\mathrm{in}}m_t(x,q)$. The four factors have
+different owners. The margin $m_t$ and the local sensitivity $\|\nabla_{\mathrm{in}}m_t\|$ belong to the target, the image
+and the question; F3 measures the first, and F4 probes both, since a random perturbation of the same budget flips a
+question when its margin is small compared with its sensitivity. The effective strength $\|R_t\delta\|$ is what survives the
+target's resizing, and it depends on the spatial frequency content of $\delta$ and on the target's input resolution.
+Only the alignment $\cos\theta_{s,t}$ depends jointly on source and target; this is the factor a source-specific
+transfer predictor would have to capture, and it is the factor that F1, a property of the source alone, could only reach
+if the source's sensitive directions coincided with the target's. The expansion is a heuristic for a nonlinear model at a
+large budget; Section~\ref{sec:method:controls} turns it into a measurement by comparing each perturbation with a
+surrogate that keeps $\|R_t\delta\|$ in expectation but destroys the adversarial alignment.
+
+\subsection{Frozen hypotheses}
+\label{sec:prob:hyp}
+
+For each primary pair $p$, the calibration split selects the best baseline $b^\ast_p=\arg\max_b|\rho_S(b,y_p)|$ and, for
+every family, the best variant $f^\ast_p$, where $\rho_S$ is Spearman's rank correlation over images. On the evaluation
+split the test statistic is the gain
+\begin{equation}
+  g_{f,p}=\left|\rho_S\!\left(f^\ast_p,y_p\right)\right|-\left|\rho_S\!\left(b^\ast_p,y_p\right)\right|,
+  \label{eq:gain}
+\end{equation}
+with a $95\%$ percentile bootstrap interval $[L,U]$ over images. With the non-superiority margin $\delta=0.10$, a pair
+shows \emph{no increment} if $U<\delta$, is \emph{superior} if $L>0$ and the Holm-adjusted one-sided bootstrap
+$p$-value over all F1, F3 and F4 tests is below $0.05$, and is \emph{inconclusive} otherwise. The gain compares two
+association strengths; it does not test whether a candidate carries information that the baseline lacks, which is
+examined separately with partial correlations (Section~\ref{sec:res:frozen}).
+
+Hypothesis N1 states that the candidates bring no increment over the baseline. By the frozen counting rule, a family shows
+no detectable increment if at least half of the pairs not flagged under N3 are no increment and no pair is superior; a
+single superior pair withdraws the negative claim for that family, and the overall negative claim requires all three
+families to show no detectable increment. This rule is a decision rule fixed in advance, not an intersection--union test:
+an intersection--union test would require every unflagged pair to be no increment. The per-pair no-increment verdicts are
+not corrected for multiplicity; the superiority verdicts are Holm-corrected.
+
+Hypothesis N2 states that the drift of the target's own encoder features does not explain its flips: for encoder-level
+pairs, the $95\%$ interval of $\rho_S$ between this drift and $y_p$ is predicted to lie inside $(-0.20,0.20)$ in at least
+half of the pairs. Hypothesis N3 states that the outcome is reproducible. It is checked for encoder-level pairs by the
+$\rho_S$ of $y_p$ between attack seeds $0$ and $1$ on the first $300$ evaluation images and for all pairs by the
+Spearman--Brown-corrected split-half correlation over $200$ random halvings of $C_t(x)$. A pair is flagged if the upper
+confidence bound of its seed retest (encoder-level) or of its split-half reliability (end-to-end, which had no retest)
+is below $0.30$; flagged pairs are excluded from the N1 family count. The descriptive analysis D1 reports the mean flip
+matrix over all source--target combinations, including same-encoder pairs.
+
+\subsection{Freezing, units and leakage}
+\label{sec:prob:freeze}
+
+Hypotheses, decision rules and analysis code were written to a protocol file before any evaluation image was attacked;
+the calibration selections were written to a write-once file whose SHA-256 hash was recorded in a decision log, and
+every later change was logged with its date. The protocol was not deposited in a public registry, so its timing cannot
+be verified independently of the project archive; the protocol file, the decision log and the hashes will be released
+with the article.
+
+The statistical unit is the image. Bootstrap intervals resample images (for RSVQA-LR, connected components of
+overlapping or nearby tiles), never questions or pairs. Four of the six targets share one encoder, so the $24$ primary
+pairs are reported individually and not pooled. Calibration and evaluation images are disjoint subsets of the EarthVQA
+validation split, which the source dataset reports as spatially independent of its training split
+\citep{Wang2021LoveDA}; whitening matrices are fitted on training images only. For RSVQA-LR the split is geographic,
+with a $5$\,km buffer between the footprints of calibration and evaluation tiles.

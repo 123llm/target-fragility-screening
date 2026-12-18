@@ -1,0 +1,52 @@
+% Robustness checks that depend on the new model queries of stages B-E (results/R1/stages.json).
+% PENDING: written when the runs have finished; every number will come from numbers.tex.
+\paragraph{端到端攻击的随机种子重测与设计问题} 用第二个随机种子重新生成端到端扰动后，其在其他目标模型上的
+图像级翻转率的复现程度与编码器级攻击大致相当：在 \nERetest{} 个跨族配对上，两个随机种子之间的 $\rho_S$ 介于
+\nERetestLo{} 与 \nERetestHi{} 之间（\nERetest{} 个配对中有 \nERetestAbove{} 个的 $95\%$ 区间下限高于 $0.30$；
+编码器级攻击：均值为 \nCorrSeed{}）。在源 LVLM 自身上，该攻击在其优化所针对的设计问题上的翻转比例为
+\nDesignSelfLo--\nDesignSelfHi{}，而在留出的评估问题上仅为 \nEvalSelfLo--\nEvalSelfHi{}；在其他目标模型上，
+两种翻转率相近（设计/评估比值为 \nDesignCrossRatioLo--\nDesignCrossRatioHi{}，中位数为 \nDesignCrossRatioMedian{}；
+随机对照为 \nDesignRandRatioMedian{}；补充材料表~\ref{S-tab:e2edesign}）。端到端攻击中针对特定问题的部分停留在
+源模型上，而发生迁移的部分与其设计时所针对的问题无关。
+
+\paragraph{迁移增强攻击} 动量与输入多样性在全部 \nMiCross{} 个跨编码器配对中均提高了翻转率（提高幅度为
+\nMiGainLo{} 至 \nMiGainHi{}，中位数为 \nMiGainMedian{}；最高达 \nMiFlipHi{}），排除目标模型所属族的双编码器
+MI-DI 集成攻击的翻转率达到 \nEnsFlipLo--\nEnsFlipHi{}（补充材料表~\ref{S-tab:enhanced}）。PGD 与 MI-DI 下的
+图像级翻转率仅中等相关（$\rho_S$ 中位数为 \nMiCorrWithPgdMedian{}），F4 与翻转率的关联从 PGD 下的中位数
+\nMiRhoPgdMedian{} 减弱到 MI-DI 下的 \nMiRhoMiMedian{}（在留出集成攻击下 $\rho_S$ 介于 \nEnsRhoLo{} 与
+\nEnsRhoHi{} 之间）。这正是第~\ref{sec:res:question}~节中的分解所预示的：更强的迁移攻击会加入能够在编码器变化后
+保留下来的对抗结构，而这一部分是对目标模型脆弱性的探测所无法察觉的。因此，F4 的筛查价值对于强度与冻结攻击
+相当的迁移攻击成立，并随着攻击者在可迁移性上投入的增加而缩小。
+
+\paragraph{留出目标 InternVL2.5} InternVL2.5-8B 的 InternViT 编码器不属于三个编码器族中的任何一个，且该模型
+未参与任何设计决策；它正确回答了 \nIvAcc{} 的评估问题，可解析回复的比例为 \nIvValid{}。冻结的扰动对其迁移很强：
+它们使其在干净图像上回答正确的答案中有 \nIvFlipLo--\nIvFlipHi{} 发生翻转，而随机对照仅为 \nIvRand{}
+（表~\ref{tab:internvl}）；并且与六个冻结目标上的情况不同，匹配替代扰动仅再现了这些翻转中的
+\nIvSurShareLo--\nIvSurShareHi{}（对抗超出量为 \nIvExLo{} 至 \nIvExHi{}）。最极端的情形是 CLIP$\to$InternVL2.5：
+尽管两个编码器不共享任何权重，它却表现得像一个同编码器配对，其超出量为 \nIvClipEx{}，且攻击与替代扰动的翻转率
+在图像之间互不相关（$\rho_S=\,$\nIvClipRhoYSur{}；其他源模型为 \nIvRhoYSurLo--\nIvRhoYSurHi{}）。在不加改动地
+沿用冻结的选择和决策规则（对该目标的 $18$ 项检验进行 Holm 校正）后，F3 在 \nIvTestedThree{} 个配对中有
+\nIvSupThree{} 个优越，F1 有 \nIvSupOne{} 个优越（\nIvNoIncOne{} 个无增益），F4 有 \nIvSupFour{} 个优越
+（\nIvNoIncFour{} 个无增益，其余为不确定）。F4 再次追踪替代扰动的翻转（$\rho_S$ 为 \nIvFfourSurLo--\nIvFfourSurHi{}），
+而非超出量（\nIvFfourExLo{} 至 \nIvFfourExHi{}）。因此，目标模型的决策间隔在新的模型族上仍然具有信息量，
+而在迁移效应由对抗对齐主导的情况下，噪声探测失去了其价值，这与迁移增强攻击下的模式相同。
+
+\begin{table*}[t]
+\centering
+\caption{留出目标 InternVL2.5-8B（事后分析；沿用冻结的选择、决策规则和界值 $\delta=0.10$；对该目标的 $18$ 项检验
+进行 Holm 校正）。翻转率和增益 $g$ 及其 $95\%$ 自助法区间基于全部 EarthVQA 评估图像；替代扰动翻转率和
+对抗超出量 $y-y_{\mathrm{sur}}$ 基于前 $600$ 幅（编码器级）或前 $300$ 幅（端到端）图像。S：优越；N：无增益；I：不确定。}
+\label{tab:internvl}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/internvl.tex}}
+\end{table*}
+
+\paragraph{输入分辨率} 以固定的 $224^2$、$448^2$ 和 $672^2$ 输入查询同一套 Qwen2-VL 权重，其干净准确率几乎不变
+（\nResTwoTwoFourAcc{}、\nResFourFourEightAcc{}、\nResSixSevenTwoAcc{}），但能够迁移的源模型却发生了变化
+（补充材料表~\ref{S-tab:resolution}）。以其自身编码器为源、在 $448^2$ 下构造的扰动，在 $448^2$ 输入下翻转了
+\nResFourFourEightQwen{} 的答案，但在 $672^2$ 下仅为 \nResSixSevenTwoQwen{}，在 $224^2$ 下仅为 \nResTwoTwoFourQwen{}，
+接近其替代扰动的水平（\nResTwoTwoFourSurQwen{}）；在 $224^2$ 下构造的 EVA 扰动，则在 $224^2$ 输入时成为最有效的源
+（\nResTwoTwoFourEva{}，而在 $448^2$ 下为 \nResFourFourEightEva{}）。相比之下，替代扰动的翻转率几乎不变
+（在各源模型和各分辨率之间为 \nResTwoTwoFourSurQwen--\nResTwoTwoFourSurEva{}）。因此，改变输入分辨率所改变的
+是源模型与目标模型之间的对抗对齐，而非目标模型的脆弱性：输入几何上的不匹配会消除大部分同编码器优势
+（如在 MiniGPT-v2 上所观察到的），而匹配则会增强来自另一族的迁移。

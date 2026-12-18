@@ -1,0 +1,150 @@
+# S4 pre-registration (R1: pre-registered evaluation of image-level transfer predictability)
+# Frozen 2026-10-13, BEFORE any attack / model output exists for EarthVQA Val permutation
+# indices >= 300, RSVQA-LR, LHRS-Bench, RSICD or DIOR-RSVG.
+# Human-readable version and rationale: DECISIONS.md section "P. S4 预注册".
+# Any change after freezing must be logged in DECISIONS.md change log with reason, and
+# must not be motivated by C-phase or E-phase outcomes except where a rule below says so.
+
+meta:
+  frozen: 2026-10-13
+  direction: R1            # DECISIONS.md R1
+  pilot_evidence: [results/S3, results/S3R2]   # exploratory/confirmatory probes; never in Experiments
+
+threat_model:
+  perturbation: "digital L_inf in original 8-bit pixel space, x01 in [0,1], final image rounded to uint8 grid"
+  per_image_per_source: true          # one perturbation per (image, source, attack, eps, seed); shared by all questions
+  targeted: false
+  source_access: white-box            # gradients of source vision tower (A-enc) or source LVLM (A-e2e)
+  target_access_for_attack: black-box
+  predictor_access:
+    F1_source_spectral: "source only (white-box source), clean image"
+    F2_coupling: "target Jacobian required -> oracle reference, not a deployable predictor"
+    F3_target_margin: "one clean query of the target returning first-token logits"
+    F4_target_random_sensitivity: "target output queries under random noise (black-box queries)"
+    baselines: "image / source tower only; clean_acc needs clean target outputs + labels"
+
+models:            # targets = all six; precision frozen; S7 may only fall back if loading fails (logged)
+  llava:        {path: models/llava-1.5-7b-hf,        tower: CLIP-L/14-336, precision: nf4_4bit_fp16compute}
+  instructblip: {path: models/instructblip-vicuna-7b, tower: EVA-ViT-g,    precision: nf4_4bit_fp16compute}
+  blip2opt:     {path: models/blip2-opt-2.7b,         tower: EVA-ViT-g,    precision: fp16}
+  blip2t5:      {path: models/blip2-flan-t5-xl,       tower: EVA-ViT-g,    precision: bf16}
+  minigptv2:    {path: models/minigptv2,              tower: EVA-ViT-g,    precision: "nf4 if the official loader supports it, else its documented low_resource 8-bit"}
+  qwen2vl:      {path: models/Qwen2-VL-7B-Instruct,   tower: Qwen2-VL-ViT, precision: nf4_4bit_bf16compute, max_pixels: 200704, min_pixels: 200704}
+  load_fallback: "4-bit -> 8-bit -> drop target; never chosen from outcomes"
+  tower_families: {EVA-ViT-g: [instructblip, blip2opt, blip2t5, minigptv2], CLIP-L/14-336: [llava], Qwen2-VL-ViT: [qwen2vl]}
+
+prompts:           # greedy decoding, max_new_tokens 4 (yes/no) / 8 (secondary types)
+  yesno:
+    llava:        "chat template; user: <image> '{q} Answer with yes or no.'"
+    qwen2vl:      "chat template; user: <image> '{q} Answer with yes or no.'"
+    instructblip: "'{q} Answer with yes or no.'"
+    minigptv2:    "'[vqa] {q} Answer with yes or no.'  (task tag verified against the official repo in S7; repo-documented template wins)"
+    blip2opt:     "'Question: {q} Answer:'"
+    blip2t5:      "'Question: {q} Answer:'"
+  secondary_suffix: {integer: " Answer with a single number.", area_interval: " Answer with one interval such as 10%-20%.", rural_urban: " Answer with rural or urban."}
+  parser:
+    yesno: "lower-case, strip, first alphabetic word; yes->Yes, no->No, else INVALID (as scripts/s3_lvlm_probe.py)"
+    integer: "first integer token"
+    area_interval: "first match of \\d{1,3}%-\\d{1,3}%"
+    rural_urban: "first alphabetic word in {rural, urban}"
+    lhrs_mcq: "first standalone option letter A-D (answers stored as 'C.'), options 2-4"
+  prompt_fix_rule: "if valid-output rate on C < 0.90 for a model, ONE change to that model's officially documented VQA template is allowed, decided on C only, logged before E"
+
+data:
+  earthvqa:
+    permutation: data_derived/splits/S3_probe_images.json     # numpy default_rng(0) over sorted Val names
+    excluded_used: [0, 300]
+    C: [300, 600]          # calibration
+    E: [600, 1669]         # evaluation
+    subsets: {C_sub150: "C[0:150]", E_sub200: "E[0:200]", E_sub300: "E[0:300]", E_sub400: "E[0:400]"}
+    split_file: data_derived/splits/S4_earthvqa.json
+    earthvqa_split_sha256: d73be5c72201f49523d86f429274e762cba0a1b1271e6d47111cbf5c7a866833
+    question_split: "strata (Type, Answer); default_rng([0, crc32(image)]) permutation; first floor(n/3) design, rest evaluation; free text excluded"
+    whitening_fit: "EarthVQA Train features only"
+  rsvqa_lr:  {role: secondary_replication, C_E_split: "frozen in S5 from geographic conflict-graph components (~20% to C) BEFORE any RSVQA-LR attack; fallback C = original val split, E = train+test, overlap caveat reported", eps: inherit_eps_star}
+  lhrs:      {role: descriptive, images: all_108}
+  rsicd:     {role: descriptive_supplement, images: "test split, seed-0 permutation prefix 300", targets: [llava, qwen2vl], outcome: "per-image CIDEr-D drop clean->adv vs 5 references (pycocoevalcap); dropped and reported if unavailable"}
+  dior_rsvg: {role: descriptive_supplement, samples: "test split, one expression per image, seed-0 permutation prefix 300", targets: [qwen2vl, minigptv2], success: "IoU >= 0.5", outcome: "clean-success -> adv-failure rate", drop_rule: "dropped and reported if clean unparseable-box rate > 0.10"}
+  semantic_anchor: "not used: no evaluated candidate needs a cross-model representation space (FEASIBILITY 2.9)"
+
+attacks:
+  common: {optimizer: PGD, steps: 20, alpha: "eps/4", start: "uniform in [-eps, eps]", seed_main: 0, seed_retest: 1}
+  eps_grid_8bit: [1, 2, 4, 8, 12, 16]
+  A_enc:    # VEAttack-style (Mei2025VEAttack): minimise mean token cosine(clean, perturbed) at connector-input features
+    sources: {EVA-ViT-g: "blip2-opt-2.7b tower, post-LN last_hidden_state (all tokens)", CLIP-L/14-336: "llava tower hidden_states[-2] without CLS", Qwen2-VL-ViT: "last ViT block output before PatchMerger"}
+    source_precision: fp32
+  A_e2e:    # untargeted ground-truth CE (Schlarmann2024RobustCLIP / Schlarmann2023), simplified to PGD-20
+    sources: {EVA-ViT-g: blip2opt, CLIP-L/14-336: llava, Qwen2-VL-ViT: qwen2vl}
+    loss: "maximise mean over the image's DESIGN yes/no questions of CE(full-vocab softmax at first answer position, target = the GT-class variant token with highest clean logit)"
+    source_precision: "as models.*"
+    infeasible_rule: "source that OOMs at 1 question per backward (with gradient accumulation) is dropped from A_e2e and reported"
+    strength_audit: "C[0:50]: PGD-20 vs PGD-100 white-box flip on the source; reported, never used to select"
+  random_control: "x + eps * sign(N(0,1)), generator seed 1 per image, shared by all sources"
+
+eps_star_rule:     # computed on C only; uses flip rates only (never predictors)
+  rule: "smallest eps in grid with (i) >= 75% of primary cross-tower pairs having mean image flip >= 0.10 on C and (ii) no primary pair mean flip > 0.90"
+  data: {A_enc: C, A_e2e: C_sub150}
+  if_none: "eps_star = 16/255, labelled floor; report stratified negative conclusion"
+  always_on_E: [4]     # 4/255 reference level; if eps_star == 4 only one level
+
+outcomes:
+  primary: "y_p(x) = share of target-clean-correct EVALUATION yes/no questions whose perturbed answer is the other valid class"
+  min_correct: 5       # image excluded for that target below this
+  secondary: ["any-change rate (incl. INVALID)", "INVALID rate", "secondary-type correct->incorrect rate on E_sub400 (A_enc, eps_star)"]
+  feature_level: "tgt_tok_cos_drift at the target tower connector input (A_enc only)"
+  denominators: {per_target: primary, cross_target_D1: "6-model common-correct intersection; if it covers < 20% of E evaluation yes/no -> pairwise per target, flagged non-comparable"}
+
+predictors:
+  families:
+    F1: {variants: [sigma_max_raw, sigma_max_zca_lw, frobenius_hutchinson], estimator: "frozen in DECISIONS A3.1", data: [C_sub150, E]}
+    F2: {variants: [rho_k, rho_1, c1, c1_rel], pairs: "EVA<->CLIP A_enc only", data: ["C[0:100]", E_sub300], role: secondary}
+    F3: {variants: [m_med, m_min, frac_lt1], definition: "scripts/s3_margin.py on clean image, over target-clean-correct evaluation yes/no"}
+    F4: {variants: [rand_flip_same_eps]}
+  baselines: [pix_std, laplacian_energy, src_feat_norm, grad_l1_featnorm, src_random_drift, clean_acc]   # source-side ones on the source tower family
+  selection_on_C: "per pair p: b*_p = argmax_b |rho_S(b, y_p)|; f*_p = argmax_variant |rho_S|; frozen to results/S4C/selections.json, sha256 logged in DECISIONS before any E run"
+
+hypotheses:
+  P1_primary_pairs: "all cross-tower (source tower family != target tower family) pairs, both attacks, EarthVQA, eps_star; targets removed on C if > 40% images excluded by min_correct or valid-output rate < 0.90 after prompt_fix_rule"
+  N1:
+    statistic: "g_{f,p} = |rho_S(f*_p, y_p)| - |rho_S(b*_p, y_p)| on E"
+    ci: "percentile bootstrap 95%, B = 2000, resample images, numpy seed 0"
+    delta: 0.10
+    pair_verdicts: {no_increment: "U < delta", superior: "L > 0 AND Holm-adjusted one-sided p < 0.05 over all F1/F3/F4 x P1 tests, p = (1 + #{g_boot <= 0}) / (B + 1)", otherwise: inconclusive}
+    family_verdict: "no detectable increment if >= 50% of UNFLAGGED P1 pairs are no_increment AND no pair is superior; any superior pair withdraws the negative claim for that family (positive finding, scoped to those pairs)"
+    global: "R1 negative claim holds iff F1, F3 and F4 all reach family 'no detectable increment'"
+  N2: {statistic: "rho_S(tgt_tok_cos_drift, y_p), A_enc pairs in P1", supported: "95% CI inside (-0.20, 0.20)", summary: ">= 50% of those pairs"}
+  N3:
+    seed_retest: "rho_S(y_p seed0, y_p seed1) on E_sub300, A_enc pairs in P1"
+    split_half: "mean over 200 random halvings of evaluation questions of Spearman-Brown corrected rho_S, all P1 pairs on E"
+    flag: "pair flagged 'outcome unreliable' if upper CI < 0.30 of seed_retest (A_enc) or of split_half (A_e2e)"
+    rule: "flagged pairs are excluded from the N1 family count; if > 50% of P1 is flagged the global claim becomes 'image-level outcome not reproducible'"
+  D1: "mean flip matrix over all pairs (incl. same-tower) with image-bootstrap CIs; per target same-tower minus mean cross-tower, paired bootstrap CI; descriptive, no causal attribution (3 tower families only)"
+  secondary: ["N1 replication on RSVQA-LR (A_enc, eps_star, geographic-component bootstrap)", "F2 on EVA<->CLIP", "precision control on E_sub200: llava fp16 vs nf4, blip2opt fp16 vs nf4 (A_enc, eps_star)", "eps curves (6 points) on C", "design->evaluation gap for A_e2e (source white-box and targets)", "LHRS / RSICD / DIOR-RSVG descriptive"]
+  multiplicity: "N1 'no_increment' is an intersection-union claim (no correction); 'superior' uses Holm; N2/N3/D1 descriptive with the stated rules; pairs never pooled as independent units"
+
+power:             # results/S4/power.json (extrapolated from S3-R2 bootstrap CIs; assumption: SE ~ 1/sqrt(n))
+  n_E: 1069
+  gain_halfwidth_median: 0.081
+  power_U_lt_delta: {g_0.00: 0.67, g_-0.05: 0.95, g_-0.10: 1.00, g_+0.05: 0.22}
+  note: "per-pair power at g = 0 is 0.67, hence the 50% family threshold; extrapolation unverified for A_e2e and new targets"
+
+budget_gpu_hours:  # estimates from measured pilot rates (logs/S3R2) unless marked unverified
+  A_enc: 7.8
+  A_e2e: 50.6            # unverified: assumes ~1 s per PGD step
+  target_eval: 57.3      # LLaVA measured; other targets scaled by unverified factors
+  F3_margin: 2.6
+  F1_gram: 46.7          # EVA 45 s / CLIP 33 s measured, Qwen 60 s unverified
+  F2_rho: unmeasured     # measured in S12 before inclusion
+  precision_control: 0.6
+  rsvqa_lr: 15           # unverified
+  lhrs_rsicd_dior: 5     # unverified
+  total_estimate: 186
+  cap: 250
+  overrun_rule: "if S12-measured rates imply > cap: (1) A_e2e on E restricted to E[0:600]; (2) then F1 on E[0:600]; power consequence reported; order fixed"
+
+execution_order:
+  - "C-phase: eps grid on C, selections -> results/S4C/selections.json; hash logged in DECISIONS"
+  - "E-phase scripts assert selections.json hash before running; E results never viewed before C freeze"
+  - "S5 may append F-direction pre-registration before any F test; it may not alter this file's A-direction clauses"
+
+forbidden_after_freeze: [delta, eps_grid, eps_star_rule, outcome definitions, min_correct, baselines, variant lists, P1 rule, bootstrap settings, image sets, question split]

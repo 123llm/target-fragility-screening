@@ -1,0 +1,51 @@
+% ============================================================================================================
+% Appendix A: exact Gram estimator (moved from the methods of the earlier version; procedure and checks unchanged)
+% ============================================================================================================
+\appendix
+\section{Exact original-space Gram matrix}
+\label{app:gram}
+
+Algorithm~\ref{alg:gram} computes $G=J_sJ_s^\top$ of (\ref{eq:gram}) without forming the $D\times3HW$ Jacobian.
+$J_{\mathrm{in}}$ is obtained block by block from batched vector--Jacobian products; $RR^\top$ is applied with one adjoint
+and one forward pass of the linear preprocessing; and $G$ is accumulated in float64 over column blocks. Attention is
+evaluated with its exact (non-fused) kernel, and the patch embedding is rewritten as the equivalent matrix product with
+TF32 disabled, which removes a TF32 rounding error of up to $5\%$ in $\sigma_{\max}$ of the Qwen2-VL encoder. The whitening
+matrix is $P_s=\hat\Sigma_{\mathrm{LW}}^{-1/2}$ from the $2522$ EarthVQA training images. Table~\ref{tab:estcheck} lists
+the checks made on one pilot image before any calibration image was used.
+
+\begin{algorithm}[h]
+\caption{Exact original-space Gram matrix of one source encoder.}
+\label{alg:gram}
+\begin{algorithmic}[1]
+\Require clean image $x_{01}$; encoder feature $f_s$; preprocessing $x_{\mathrm{in}}=Rx_{01}+b$; block size $B$
+\State $x_{\mathrm{in}}\gets Rx_{01}+b$; $f\gets f_s(x_{\mathrm{in}})\in\mathbb R^D$ \Comment{one forward pass}
+\For{$i=1,\,1+B,\,1+2B,\dots\le D$}
+  \State $J_{\mathrm{in}}[i{:}i{+}B]\gets \big(e_j^\top\,\partial f/\partial x_{\mathrm{in}}\big)_{j=i}^{i+B-1}$ \Comment{batched VJPs}
+  \State $H[i{:}i{+}B]\gets R\,R^\top J_{\mathrm{in}}[i{:}i{+}B]^\top$ \Comment{adjoint, then forward of $R$}
+\EndFor
+\State $G\gets 0_{D\times D}$ (float64)
+\For{each column block $c$ of $J_{\mathrm{in}}$}
+  \State $G\gets G+J_{\mathrm{in}}[:,c]\,H[:,c]^\top$ \Comment{float64 accumulation}
+\EndFor
+\State \Return $\tfrac12(G+G^\top)$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{table}[h]
+\centering
+\caption{Estimator checks on one pilot image: relative errors of singular values against a dense reference and against
+subspace iteration, $|z|$-score of a Hutchinson estimate of $\|J\|_F^2$ against the exact $\operatorname{tr}(G)$, and
+the Gram time of this image. Medians over all evaluation images are given in Table~\ref{tab:f1collin}.}
+\label{tab:estcheck}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Check & EVA & CLIP & QwenViT \\
+\midrule
+Dense reference, top-3 $\sigma$ & $\le2.1{\times}10^{-6}$ & $\le1.1{\times}10^{-5}$ & $\le1.7{\times}10^{-5}$ \\
+Gram vs.\ subspace iteration, $\sigma_{\max}$ & $5.8{\times}10^{-6}$ & $4.4{\times}10^{-6}$ & $7.5{\times}10^{-6}$ \\
+Hutchinson, $|z|$ & $1.37$ & $0.93$ & $1.14$ \\
+Gram time, pilot image (s) & $40$ & $32$ & $204$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

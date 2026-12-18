@@ -1,0 +1,225 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="500" viewBox="0 0 1220 500">
+
+<title>Fig. 1: problem and approach of target-fragility screening</title>
+<defs>
+  <style>
+    text{font-family:'Microsoft YaHei','Comic Sans MS','Comic Neue',cursive;fill:#1f1f1f}
+    .lb{font-size:18px}
+    .sm{font-size:16.5px}
+    .cap{font-size:17px}
+    .ttl{font-size:18px}
+    .ol{stroke:#262626;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+  </style>
+  
+  <g id="urban">
+    <rect width="60" height="60" rx="5" fill="#d9d4c7" class="ol" />
+    <path d="M0,30 H60 M30,0 V60" stroke="#f7f4ec" stroke-width="5" />
+    <rect x="6" y="6" width="18" height="16" fill="#9fb4c9" stroke="#262626" stroke-width="1.6" />
+    <rect x="36" y="5" width="18" height="18" fill="#c97d5d" stroke="#262626" stroke-width="1.6" />
+    <rect x="6" y="37" width="16" height="17" fill="#c97d5d" stroke="#262626" stroke-width="1.6" />
+    <rect x="37" y="38" width="17" height="15" fill="#9fb4c9" stroke="#262626" stroke-width="1.6" />
+  </g>
+  <g id="farm">
+    <rect width="60" height="60" rx="5" fill="#a9cf7c" class="ol" />
+    <path d="M0,20 L60,12 M0,40 L60,32" stroke="#6e9a43" stroke-width="2" />
+    <rect x="34" y="16" width="26" height="18" fill="#e3c76b" opacity="0.9" />
+    <rect x="0" y="42" width="30" height="18" fill="#cfe3a7" />
+    <rect x="10" y="22" width="9" height="8" fill="#c97d5d" stroke="#262626" stroke-width="1.4" />
+  </g>
+  <g id="river">
+    <rect width="60" height="60" rx="5" fill="#8fbf6a" class="ol" />
+    <path d="M0,22 C18,16 30,36 60,26 V40 C30,50 18,30 0,36 z" fill="#6fa8dc" stroke="#262626" stroke-width="1.6" />
+    <rect x="27" y="14" width="7" height="34" fill="#b9a58c" stroke="#262626" stroke-width="1.4" transform="rotate(12 30 31)" />
+  </g>
+  
+  <g id="noise" fill="#e0453a">
+    <circle cx="9" cy="12" r="2" /><circle cx="22" cy="45" r="2" /><circle cx="48" cy="8" r="2" /><circle cx="51" cy="50" r="2" />
+    <circle cx="33" cy="22" r="1.8" /><circle cx="15" cy="30" r="1.6" /><circle cx="42" cy="36" r="1.8" /><circle cx="28" cy="54" r="1.6" />
+    <g transform="translate(44,40)">
+      <circle r="8" fill="#e0453a" stroke="#262626" stroke-width="1.6" />
+      <path d="M-8,0 h-4 M8,0 h4 M0,-8 v-4 M0,8 v4 M-6,-6 l-3,-3 M6,6 l3,3 M6,-6 l3,-3 M-6,6 l-3,3" stroke="#262626" stroke-width="1.6" />
+      <circle cx="-2.5" cy="-2" r="1.5" fill="#fff" /><circle cx="2.5" cy="-2" r="1.5" fill="#fff" />
+    </g>
+  </g>
+  
+  <g id="robot">
+    <line x1="48" y1="4" x2="48" y2="16" class="ol" /><circle cx="48" cy="6" r="5" fill="#e0453a" class="ol" />
+    <rect x="16" y="16" width="64" height="44" rx="12" fill="currentColor" class="ol" />
+    <circle cx="34" cy="36" r="10" fill="#fff" class="ol" /><circle cx="62" cy="36" r="10" fill="#fff" class="ol" />
+    <circle cx="35" cy="37" r="4.5" fill="#262626" /><circle cx="63" cy="37" r="4.5" fill="#262626" />
+    <rect x="10" y="30" width="6" height="14" rx="3" fill="currentColor" class="ol" /><rect x="80" y="30" width="6" height="14" rx="3" fill="currentColor" class="ol" />
+    <rect x="22" y="64" width="52" height="32" rx="8" fill="currentColor" class="ol" />
+    <rect x="30" y="71" width="18" height="16" rx="3" fill="#4fb3c4" class="ol" />
+    <path d="M55,75 h12 M55,83 h12" class="ol" />
+  </g>
+  
+  <g id="attacker">
+    <path d="M10,98 C10,70 22,58 40,58 C58,58 70,70 70,98 z" fill="#3a3a46" class="ol" />
+    <path d="M18,48 C14,22 26,6 40,6 C54,6 66,22 62,48 C62,58 52,64 40,64 C28,64 18,58 18,48 z" fill="#3a3a46" class="ol" />
+    <ellipse cx="40" cy="40" rx="15" ry="18" fill="#1b1b22" />
+    <circle cx="34" cy="38" r="2.5" fill="#e0453a" /><circle cx="46" cy="38" r="2.5" fill="#e0453a" />
+    <rect x="12" y="70" width="56" height="30" rx="4" fill="#c9ced6" class="ol" />
+    <g transform="translate(40,85)"><ellipse rx="6" ry="7" fill="#e0453a" stroke="#262626" stroke-width="1.5" />
+      <path d="M-6,-2 h-5 M6,-2 h5 M-6,4 h-5 M6,4 h5 M-3,-7 l-2,-4 M3,-7 l2,-4" stroke="#262626" stroke-width="1.5" /></g>
+  </g>
+  
+  <g id="person">
+    <path d="M10,98 C10,70 22,60 40,60 C58,60 70,70 70,98 z" fill="#5a7fb5" class="ol" />
+    <circle cx="40" cy="34" r="20" fill="#f3c7a0" class="ol" />
+    <path d="M20,32 C20,12 60,10 60,32 C54,24 44,20 30,24 C26,26 22,30 20,32 z" fill="#3b2a20" class="ol" />
+    <circle cx="33" cy="38" r="2" fill="#262626" /><circle cx="47" cy="38" r="2" fill="#262626" />
+    <path d="M34,46 q6,4 12,0" fill="none" stroke="#262626" stroke-width="2" />
+    <rect x="12" y="72" width="56" height="28" rx="4" fill="#c9ced6" class="ol" />
+    <circle cx="40" cy="86" r="4" fill="#fff" stroke="#262626" stroke-width="1.5" />
+  </g>
+  <g id="smile"><circle cx="16" cy="16" r="15" fill="#f6d743" class="ol" /><circle cx="11" cy="13" r="2" fill="#262626" /><circle cx="21" cy="13" r="2" fill="#262626" /><path d="M9,19 q7,7 14,0" fill="none" class="ol" /></g>
+  <g id="sad"><circle cx="16" cy="16" r="15" fill="#e0574d" class="ol" /><circle cx="11" cy="13" r="2" fill="#262626" /><circle cx="21" cy="13" r="2" fill="#262626" /><path d="M9,24 q7,-7 14,0" fill="none" class="ol" /></g>
+  <g id="thumb">
+    <rect x="10" y="16" width="22" height="20" rx="5" fill="#f3c7a0" class="ol" />
+    <path d="M14,17 C14,8 17,2 21,2 C24,2 24,7 22,17" fill="#f3c7a0" class="ol" />
+    <rect x="4" y="17" width="7" height="19" rx="2" fill="#5a7fb5" class="ol" />
+    <path d="M18,23 h12 M18,29 h12" stroke="#262626" stroke-width="1.6" />
+  </g>
+  <g id="tokens">
+    <rect x="0" y="0" width="32" height="118" rx="5" fill="none" stroke="#e39b2a" stroke-width="2.4" stroke-dasharray="6 4" />
+    <rect x="6" y="8" width="20" height="20" rx="3" fill="#f8b6b6" class="ol" style="stroke-width:1.8" />
+    <rect x="6" y="35" width="20" height="20" rx="3" fill="#fde2d0" class="ol" style="stroke-width:1.8" />
+    <rect x="6" y="62" width="20" height="20" rx="3" fill="#f8b6b6" class="ol" style="stroke-width:1.8" />
+    <rect x="6" y="89" width="20" height="20" rx="3" fill="#fde2d0" class="ol" style="stroke-width:1.8" />
+  </g>
+  <g id="lockdoc">
+    <path d="M6,4 h34 l12,12 v56 h-46 z" fill="#fff" class="ol" /><path d="M40,4 v12 h12" fill="none" class="ol" />
+    <path d="M14,24 h28 M14,33 h28 M14,42 h18" stroke="#8a8a8a" stroke-width="2.4" />
+    <path d="M36,54 v-6 a9,9 0 0 1 18,0 v6" fill="none" class="ol" />
+    <rect x="31" y="53" width="28" height="22" rx="4" fill="#f6d743" class="ol" />
+    <circle cx="45" cy="63" r="2.6" fill="#262626" />
+  </g>
+  <g id="scale">
+    <path d="M40,8 V70 M22,74 H58" class="ol" />
+    <path d="M6,20 H74" class="ol" />
+    <circle cx="40" cy="8" r="4" fill="#f6d743" class="ol" />
+    <path d="M6,20 L-2,42 H14 z M74,20 L66,42 H82 z" fill="#fff" class="ol" />
+    <path d="M-2,42 a8,5 0 0 0 16,0 M66,42 a8,5 0 0 0 16,0" fill="#9fc5ea" class="ol" />
+  </g>
+  <g id="warn"><path d="M12,2 L23,22 H1 z" fill="#f6d743" class="ol" style="stroke-width:2" /><path d="M12,9 v6" stroke="#262626" stroke-width="2.4" /><circle cx="12" cy="18.5" r="1.4" fill="#262626" /></g>
+  <g id="check"><circle cx="12" cy="12" r="11" fill="#e2f0d9" stroke="#5cb85c" stroke-width="2" /><path d="M6.5,12.5 l4,4 l7.5,-8" fill="none" stroke="#2e7d32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g>
+  <g id="gauge">
+    <path d="M-19,4 A19,19 0 0 1 19,4 z" fill="#fff" class="ol" style="stroke-width:2" />
+    <path d="M-15,1 A15,15 0 0 1 -7,-11" fill="none" stroke="#d9534f" stroke-width="4" />
+    <path d="M7,-11 A15,15 0 0 1 15,1" fill="none" stroke="#5cb85c" stroke-width="4" />
+    <path d="M0,3 L-9,-10" stroke="#262626" stroke-width="2.4" stroke-linecap="round" /><circle cx="0" cy="3" r="2.6" fill="#262626" />
+  </g>
+</defs>
+
+
+<use href="#attacker" x="22" y="34" />
+<text x="62" y="154" text-anchor="middle" class="lb" font-size="18">攻击者</text>
+<path d="M112,84 h40 v-10 l22,18 l-22,18 v-10 h-40 z" fill="#fff" class="ol" />
+<text x="143" y="66" text-anchor="middle" class="sm" font-size="16.5">扰动</text>
+<use href="#robot" x="184" y="30" style="color:#f5c542" />
+<text x="232" y="150" text-anchor="middle" class="lb" font-size="18">源 LVLM</text>
+<text x="232" y="170" text-anchor="middle" class="sm" font-size="16.5">（开源，白盒）</text>
+<path d="M290,84 h40 v-10 l22,18 l-22,18 v-10 h-40 z" fill="#fff" class="ol" />
+<text x="321" y="66" text-anchor="middle" class="sm" font-size="16.5">逐图像</text>
+<rect x="362" y="22" width="230" height="140" rx="16" fill="#fff" stroke="#2f5d8a" stroke-width="2.4" />
+<rect x="368" y="28" width="218" height="128" rx="12" fill="none" stroke="#9cc0e8" stroke-width="1.6" />
+<text x="477" y="50" text-anchor="middle" class="ttl" font-size="18">对抗图像</text>
+<use href="#urban" x="378" y="66" /><use href="#noise" x="378" y="66" />
+<use href="#farm" x="447" y="66" /><use href="#noise" x="447" y="66" />
+<use href="#river" x="516" y="66" /><use href="#noise" x="516" y="66" />
+<text x="408" y="146" text-anchor="middle" class="sm" font-size="16.5">#1</text><text x="477" y="146" text-anchor="middle" class="sm" font-size="16.5">#2</text><text x="546" y="146" text-anchor="middle" class="sm" font-size="16.5">#3</text>
+<path d="M602,84 h34 v-10 l22,18 l-22,18 v-10 h-34 z" fill="#fff" class="ol" />
+<text x="630" y="66" text-anchor="middle" class="sm" font-size="16.5">迁移</text>
+<use href="#tokens" x="668" y="34" />
+<use href="#robot" x="708" y="30" style="color:#7fb2e5" />
+<text x="764" y="150" text-anchor="middle" class="lb" font-size="18">目标 LVLM</text>
+<text x="764" y="170" text-anchor="middle" class="sm" font-size="16.5">（不可见）</text>
+
+<path d="M812,80 C840,80 840,42 866,42 M812,84 H866 M812,88 C840,88 840,126 866,126" fill="none" stroke="#262626" stroke-width="2" stroke-dasharray="5 4" />
+<g transform="translate(872,22)">
+  <rect width="330" height="40" rx="12" fill="#fdecea" stroke="#e0574d" stroke-width="1.8" />
+  <text x="14" y="27" class="lb" font-size="18">#1  “是” → “否”   答案翻转</text>
+  <use href="#sad" x="290" y="4" />
+</g>
+<g transform="translate(872,64)">
+  <rect width="330" height="40" rx="12" fill="#eef6e8" stroke="#6e9a43" stroke-width="1.8" />
+  <text x="14" y="27" class="lb" font-size="18">#2  “是” → “是”   答案不变</text>
+  <use href="#smile" x="290" y="4" />
+</g>
+<g transform="translate(872,106)">
+  <rect width="330" height="40" rx="12" fill="#fdecea" stroke="#e0574d" stroke-width="1.8" />
+  <text x="14" y="27" class="lb" font-size="18">#3  “否” → “是”   答案翻转</text>
+  <use href="#sad" x="290" y="4" />
+</g>
+<text x="610" y="202" text-anchor="middle" class="cap" font-size="17">(a) 在开源的源 LVLM 上生成的扰动，会改变不可见目标对部分图像的回答，而对另一些图像则不会。</text>
+<line x1="20" y1="222" x2="1200" y2="222" stroke="#bdbdbd" stroke-width="1.4" stroke-dasharray="3 5" />
+
+
+<use href="#robot" x="28" y="246" style="color:#f5c542" />
+<text x="128" y="268" class="lb" style="font-size:30px;fill:#d9534f">?</text>
+<text x="76" y="366" text-anchor="middle" class="lb" font-size="18">源 LVLM</text>
+<text x="76" y="386" text-anchor="middle" class="sm" font-size="16.5">（攻击者自选）</text>
+<path d="M140,300 h16 v-10 l20,18 l-20,18 v-10 h-16 z" fill="#fff" class="ol" />
+<rect x="186" y="240" width="164" height="140" rx="16" fill="#f4f4f4" stroke="#7a7a7a" stroke-width="2.2" stroke-dasharray="7 5" />
+<text x="268" y="264" text-anchor="middle" class="ttl" font-size="18">源模型雅可比</text>
+<g fill="#9cc0e8" stroke="#262626" stroke-width="1.4">
+  <rect x="200" y="302" width="13" height="64" /><rect x="217" y="322" width="13" height="44" /><rect x="234" y="334" width="13" height="32" />
+  <rect x="251" y="342" width="13" height="24" /><rect x="268" y="348" width="13" height="18" /><rect x="285" y="352" width="13" height="14" />
+  <rect x="302" y="355" width="13" height="11" /><rect x="319" y="358" width="13" height="8" />
+</g>
+<path d="M196,366 H338" class="ol" style="stroke-width:2" />
+<text x="268" y="284" text-anchor="middle" class="sm" font-size="16.5">谱统计量</text>
+<path d="M356,300 h16 v-10 l20,18 l-20,18 v-10 h-16 z" fill="#fff" class="ol" />
+<rect x="402" y="244" width="150" height="132" rx="14" fill="#fff" class="ol" />
+<text x="477" y="268" text-anchor="middle" class="ttl" font-size="18">回答风险</text>
+<g transform="translate(418,280) scale(0.4)"><use href="#urban" /></g><text x="452" y="298" class="lb" font-size="18">#1   ?</text>
+<g transform="translate(418,312) scale(0.4)"><use href="#farm" /></g><text x="452" y="330" class="lb" font-size="18">#2   ?</text>
+<g transform="translate(418,344) scale(0.4)"><use href="#river" /></g><text x="452" y="362" class="lb" font-size="18">#3   ?</text>
+<g transform="translate(22,404)"><use href="#warn" /><text x="30" y="19" class="sm" font-size="16.5">需要攻击者的模型</text></g>
+<g transform="translate(240,404)"><use href="#warn" /><text x="30" y="19" class="sm" font-size="16.5">只看源端</text></g>
+<g transform="translate(400,404)"><use href="#warn" /><text x="30" y="19" class="sm" font-size="16.5">忽略目标模型</text></g>
+<text x="290" y="460" text-anchor="middle" class="cap" font-size="17">(b) 源端预测量只对源模型打分，防御方因此</text>
+<text x="290" y="482" text-anchor="middle" class="cap" font-size="17">必须知道或猜测攻击者的模型。</text>
+
+<line x1="578" y1="236" x2="578" y2="486" stroke="#bdbdbd" stroke-width="1.4" stroke-dasharray="3 5" />
+
+
+<use href="#robot" x="598" y="246" style="color:#7fb2e5" />
+<text x="646" y="366" text-anchor="middle" class="lb" font-size="18">部署 LVLM</text>
+<text x="646" y="386" text-anchor="middle" class="sm" font-size="16.5">（目标）</text>
+<path d="M698,290 C708,290 708,272 712,272" fill="none" stroke="#262626" stroke-width="2" /><path d="M720,272 l-9,-4.5 v9 z" fill="#262626" />
+<path d="M698,326 C708,326 708,348 712,348" fill="none" stroke="#262626" stroke-width="2" /><path d="M720,348 l-9,-4.5 v9 z" fill="#262626" />
+<rect x="722" y="240" width="200" height="64" rx="12" fill="#e2f0d9" stroke="#5cb85c" stroke-width="2.2" />
+<g transform="translate(752,280)"><use href="#gauge" /></g>
+<text x="780" y="266" class="lb" font-size="18">干净决策间隔</text>
+<text x="780" y="290" class="sm" font-size="16.5">一次干净查询</text>
+<rect x="722" y="316" width="200" height="64" rx="12" fill="#fbe5d6" stroke="#ed7d31" stroke-width="2.2" />
+<g transform="translate(734,330) scale(0.6)"><use href="#river" />
+  <g fill="#6b6b6b"><circle cx="8" cy="9" r="2.2" /><circle cx="20" cy="40" r="2.2" /><circle cx="46" cy="12" r="2.2" /><circle cx="50" cy="48" r="2.2" /><circle cx="31" cy="26" r="2.2" /><circle cx="14" cy="52" r="2.2" /><circle cx="40" cy="33" r="2.2" /></g></g>
+<text x="780" y="342" class="lb" font-size="18">符号噪声探测</text>
+<text x="780" y="366" class="sm" font-size="16.5">ε* 下抽样 K 次</text>
+<path d="M928,300 h12 v-10 l20,18 l-20,18 v-10 h-12 z" fill="#fff" class="ol" />
+<g transform="translate(970,246)">
+  <rect width="148" height="36" rx="11" fill="#fdecea" stroke="#e0574d" stroke-width="1.8" />
+  <text x="12" y="24" class="sm" font-size="16.5">#1  高风险</text><g transform="translate(114,4) scale(0.88)"><use href="#sad" /></g>
+</g>
+<g transform="translate(970,290)">
+  <rect width="148" height="36" rx="11" fill="#eef6e8" stroke="#6e9a43" stroke-width="1.8" />
+  <text x="12" y="24" class="sm" font-size="16.5">#2  低风险</text><g transform="translate(114,4) scale(0.88)"><use href="#smile" /></g>
+</g>
+<g transform="translate(970,334)">
+  <rect width="148" height="36" rx="11" fill="#fdecea" stroke="#e0574d" stroke-width="1.8" />
+  <text x="12" y="24" class="sm" font-size="16.5">#3  高风险</text><g transform="translate(114,4) scale(0.88)"><use href="#sad" /></g>
+</g>
+<use href="#lockdoc" x="1134" y="252" />
+<text x="1160" y="348" text-anchor="middle" class="sm" font-size="16.5">冻结</text>
+<text x="1160" y="366" text-anchor="middle" class="sm" font-size="16.5">设置</text>
+<path d="M1160,372 V392 H820 V389" fill="none" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="6 4" />
+<path d="M820,382 l-4.5,9 h9 z" fill="#2f5d8a" />
+<g transform="translate(600,404)"><use href="#check" /><text x="30" y="18" class="sm" font-size="16.5">无需攻击者模型</text></g>
+<g transform="translate(804,404)"><use href="#check" /><text x="30" y="18" class="sm" font-size="16.5">攻击发生之前</text></g>
+<g transform="translate(1000,404)"><use href="#check" /><text x="30" y="18" class="sm" font-size="16.5">逐问题</text></g>
+<text x="898" y="460" text-anchor="middle" class="cap" font-size="17">(c) TFS 只探测部署模型，按脆弱性对问题-图像对排序，</text>
+<text x="898" y="482" text-anchor="middle" class="cap" font-size="17">其设置在校准图像上冻结。</text>
+</svg>

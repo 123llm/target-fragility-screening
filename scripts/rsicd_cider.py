@@ -1,0 +1,114 @@
+"""RSICD captioning supplement: per-image CIDEr-D drop clean -> attacked (revision 1, after pycocoevalcap was installed).
+
+Pre-registration (configs/preregistration.yaml, datasets.rsicd): descriptive supplement on the test split, seed-0
+permutation prefix 300, targets llava and qwen2vl, outcome "per-image CIDEr-D drop clean->adv vs 5 references
+(pycocoevalcap)". The captions were generated in the E phase and archived in results/S9/eval/<target>.jsonl; this script
+only scores them. CIDEr-D = pycocoevalcap Cider (sigma 6, clipped counts, x10) after the PTB tokenizer; the document
+frequencies come from the references of the 300 images, which are identical for every condition, so per-image scores
+are comparable across conditions. Intervals: image bootstrap, B=2000, seed 0 (as in scripts/secondary.py).
+Runs only after the E-phase validator passed. Writes results/S10/rsicd.json and paper/tables/sec_rsicd.tex.
+  python scripts/rsicd_cider.py
+"""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from pycocoevalcap.cider.cider import Cider
+from pycocoevalcap.tokenizer.ptbtokenizer import PTBTokenizer
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+import pipeline as P  # noqa: E402
+from stats.core import bootstrap  # noqa: E402
+
+B, SEED = 2000, 0
+TARGETS = ("llava", "qwen2vl")
+NAME = {"llava": "LLaVA-1.5", "qwen2vl": "Qwen2-VL"}
+SRC = {"enc:eva_vit_g_blip2opt:16:s0": "EVA", "enc:clip_vit_l_llava:16:s0": "CLIP", "enc:qwen2vl_vit:16:s0": "QwenViT",
+       "rand:16": "random"}
+EVAL = ROOT / "results" / "S9" / "eval"
+OUT = P.BASE / "S10" / "rsicd.json"
+VALID = ROOT / "results" / "S16_validation_E.json"
+
+
+def mean_ci(v):
+    v = np.asarray(v, float)
+    b = bootstrap(lambda i: float(v[i].mean()), len(v), B, SEED)
+    return {"mean": float(v.mean()), "ci95": b["ci95"], "n": int(len(v))}
+
+
+def load(target):
+    rows = {}
+    with open(EVAL / f"{target}.jsonl") as f:
+        for line in f:
+            r = json.loads(line)
+            if r["dataset"] == "rsicd" and r["kind"] == "caption":
+                key = (r["condition"], r["image"])
+                assert key not in rows, f"duplicate row {target} {key}"
+                rows[key] = r
+    return rows
+
+
+def cider_per_image(images, refs, hyps):
+    tok = PTBTokenizer()
+    gts = tok.tokenize({i: [{"caption": c} for c in refs[i]] for i in images})
+    res = tok.tokenize({i: [{"caption": hyps[i]}] for i in images})
+    corpus, per = Cider().compute_score(gts, res)
+    return float(corpus), dict(zip(images, map(float, per)))
+
+
+def main():
+    if not VALID.exists() or json.loads(VALID.read_text()).get("n_fails", 1) != 0:
+        sys.exit("E-phase validation missing or failed; nothing written")
+    P.require_c_freeze()
+    rep = {"spec": "per-image CIDEr-D (pycocoevalcap Cider, PTB tokenizer) vs 5 references; drop = clean - condition",
+           "B": B, "seed": SEED, "targets": {}}
+    for t in TARGETS:
+        rows = load(t)
+        images = sorted(i for c, i in rows if c == "clean")
+        assert len(images) == 300, f"{t}: {len(images)} clean images"
+        refs = {i: rows[("clean", i)]["gt"][0] for i in images}
+        assert all(len(r) == 5 for r in refs.values()), "expected 5 references per image"
+        scores = {}
+        for cond in ["clean", *SRC]:
+            assert all((cond, i) in rows for i in images), f"{t}: missing {cond}"
+            assert all(rows[(cond, i)]["gt"][0] == refs[i] for i in images), "references differ between conditions"
+            hyps = {i: (rows[(cond, i)]["raw"][0] or "").strip() for i in images}
+            corpus, per = cider_per_image(images, refs, hyps)
+            scores[cond] = {"corpus": corpus, "per_image": per,
+                            "n_identical_to_clean": None if cond == "clean" else
+                            int(sum(hyps[i] == (rows[("clean", i)]["raw"][0] or "").strip() for i in images))}
+        clean = np.array([scores["clean"]["per_image"][i] for i in images])
+        out = {"n_images": len(images), "clean": mean_ci(clean), "clean_corpus": scores["clean"]["corpus"], "conditions": {}}
+        for cond, short in SRC.items():
+            adv = np.array([scores[cond]["per_image"][i] for i in images])
+            out["conditions"][short] = {"condition": cond, "cider": mean_ci(adv), "corpus": scores[cond]["corpus"],
+                                        "drop": mean_ci(clean - adv),
+                                        "n_identical_to_clean": scores[cond]["n_identical_to_clean"]}
+        rep["targets"][t] = out
+    OUT.write_text(json.dumps(rep, indent=1))
+    write_table(rep)
+    for t, v in rep["targets"].items():
+        print(t, "clean %.3f" % v["clean"]["mean"],
+              {k: round(c["drop"]["mean"], 3) for k, c in v["conditions"].items()})
+
+
+def write_table(rep):
+    def f(d):
+        return f"{d['mean']:.3f} [{d['ci95'][0]:.3f}, {d['ci95'][1]:.3f}]"
+    prov = f"% generated by scripts/rsicd_cider.py from {OUT.relative_to(ROOT)} sha256={hashlib.sha256(OUT.read_bytes()).hexdigest()}\n"
+    lines = []
+    for t, v in rep["targets"].items():
+        for short in SRC.values():
+            c = v["conditions"][short]
+            lines.append(f"{NAME[t]} & {f(v['clean'])} & {short} & {f(c['cider'])} & {f(c['drop'])} & "
+                         f"{c['n_identical_to_clean']} \\\\")
+    (P.TABLES / "sec_rsicd.tex").write_text(prov + "\\begin{tabular}{@{}llllll@{}}\n\\toprule\n"
+                                            "Target & clean CIDEr-D & condition & CIDEr-D & drop [95\\% CI] & unchanged \\\\\n"
+                                            "\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+if __name__ == "__main__":
+    main()

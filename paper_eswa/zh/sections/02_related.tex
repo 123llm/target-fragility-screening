@@ -1,0 +1,55 @@
+% ============================================================================================================
+% 二、相关工作（ESWA 版本；引用与先前投稿相同，未新增文献）。
+% ============================================================================================================
+\section{相关工作}
+\label{sec:related}
+
+\subsection{对抗样本的可迁移性}
+\label{sec:rel:transfer}
+
+对抗样本可在独立训练的网络之间迁移 \citep{Szegedy2014Intriguing}；可迁移样本占据一个维度相当高的共享子空间
+\citep{Tramer2017Space}，且非定向样本远比定向样本更易迁移 \citep{Liu2017Delving}。后续大多数工作通过修改优化器
+或输入来提高攻击的平均迁移性能：动量 \citep{Dong2018MIFGSM}、输入多样性 \citep{Xie2019DIFGSM}、
+平移不变性 \citep{Dong2019TIFGSM}、Nesterov 加速与尺度不变性 \citep{Lin2020NISIM}、方差调整
+\citep{Wang2021VMI}、混合 \citep{Wang2021Admix}、跳跃连接 \citep{Wu2020SGM}、注意力
+\citep{Wu2020ATA}、修改反向传播 \citep{Wang2023BPA} 以及简单技巧的组合 \citep{Zhang2024BagOfTricks}；
+\citet{Mao2022TransferAttacksRevisited} 在真实的大规模设定下重新审视了迁移攻击。这些方法报告的是在图像上平均的成功率。
+TFS 将攻击视为给定，预测它在哪些回答上发生迁移；我们使用其中两种增强手段——动量和输入多样性——来检验当攻击
+针对迁移进行优化时，筛查的效果会如何下降。
+
+\subsection{针对大型视觉-语言模型的对抗攻击}
+\label{sec:rel:lvlm}
+
+LVLM 继承了其视觉编码器的易受攻击性。在替代模型上构造的定向对抗图像可以迁移到 LVLM \citep{Zhao2023AttackVLM}，
+微小扰动即可控制多模态基础模型的输出 \citep{Schlarmann2023AdversarialMM}，定向攻击还通过指令微调
+\citep{Wang2024InstructTA} 和自监督生成器预训练 \citep{Zhang2024AnyAttack} 得到改进。另一些工作仅攻击视觉编码器：
+VT-Attack 破坏编码后的视觉 token \citep{Gao2024BreakVisualPerception}，VEAttack 与下游任务无关
+\citep{Mei2025VEAttack}，PA-Attack 利用原型和注意力 \citep{Mei2026PAAttack}，一种由定位（grounding）驱动的攻击
+提升了基于编码器的迁移 \citep{Zhang2026GDA}，通用扰动则利用了编码器的弱点 \citep{Zhao2024UniversalPerturbations}。
+视觉 token 压缩增加了攻击面 \citep{Zhang2026TokenCompression}，多模态大语言模型的鲁棒性也得到了更广泛的研究
+\citep{Malik2026Investigating}。Robust CLIP 报告了共享同一 CLIP 编码器的模型之间的迁移
+\citep{Schlarmann2024RobustCLIP}，而通用图像越狱在 40 多个 VLM 之间几乎不发生迁移 \citep{Schaeffer2024Failures}。
+在遥感领域，已有工作针对场景分类与分割构造了通用黑盒对抗样本 \citep{Xu2022UAERS}，GeoThreat 则针对遥感 LVLM
+构造可迁移的定向攻击 \citep{Fu2026GeoThreat}。我们的两种攻击沿用 \citet{Mei2025VEAttack} 和
+\citet{Schlarmann2024RobustCLIP}；TFS 是一种防御侧的筛查方法，按部署 LVLM 的回答在此类攻击下的暴露程度对其排序。
+
+\subsection{可迁移性的预测与评估}
+\label{sec:rel:predict}
+
+在模型层面，可迁移性已被与知识可迁移性 \citep{Liang2021Uncovering} 和网络相似性 \citep{Klause2025NetworkSimilarity}
+联系起来，迁移型黑盒攻击的风险也已被量化 \citep{Cox2025QuantifyingRisk}。在样本层面，证据存在分歧：借助替代模型
+可以按可迁移性对对抗样本排序 \citep{Levy2024Ranking}，但另有研究认为某个给定样本能否迁移到特定目标在实践中是
+不可预测的 \citep{Katzir2022Who}，而且可迁移性评估本身也可能不可靠 \citep{Yu2023ReliableEval}。已有工作为大语言模型的
+鲁棒性提出了廉价的代理指标 \citep{Beyer2025FastProxies}，特征的谱成分也已被用于评估预训练模型 \citep{Zhang2025DISCO}，
+这促使我们将谱统计量作为候选预测量。TFS 在三个方面有所不同：它只读取部署的目标模型，既不需要源模型，也不需要
+受攻击的图像；它对问题-图像对而非模型或对抗样本打分；它在评估前冻结的选择下与源端谱预测量和平凡统计量进行比较。
+
+\subsection{冻结的分析计划、等价性检验与替代数据}
+\label{sec:rel:stats}
+
+预注册在看到检验数据之前固定假设与分析计划 \citep{Nosek2018Preregistration}；等价性检验能够支持“不存在大于预先设定界值
+的效应”这一结论，而差异不显著本身无法支持这一点 \citep{Lakens2017Equivalence}。TFS 将第一种思想用于其自身的设置，
+这些设置在校准图像上选定并以哈希冻结（第~\ref{subsec:screen}~节）；其评估则通过非优越性界值采用了第二种思想。
+保留信号的幅值分布和功率谱、但对其傅里叶相位进行随机化的替代数据，最初被提出用于检验时间序列中的非线性结构
+\citep{Schreiber1996Surrogate}；我们采用同样的构造，在保留扰动强度及其空间频率成分的同时去除其对抗结构，
+由此揭示 TFS 捕获的是风险中的哪一部分。

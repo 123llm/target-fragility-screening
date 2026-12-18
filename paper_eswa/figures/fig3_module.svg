@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">
+<!-- Fig. 3 (revision 3): the exact Gram estimator as one small module (single-column figure). Hand-written SVG. -->
+<defs>
+  <style>
+    text{font-family:'Times New Roman','Cambria Math',Times,serif;fill:#1a1a1a}
+    .st{font-size:38px;font-weight:bold;font-style:italic}
+    .t{font-size:28px}
+    .s{font-size:25px;fill:#333}
+    .mi{font-style:italic}
+    .sub{font-size:19px}
+  </style>
+  <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d03b3b"/></marker>
+  <pattern id="jac" width="80" height="40" patternUnits="userSpaceOnUse">
+    <rect width="20" height="20" fill="#c9daf0"/><rect x="20" width="20" height="20" fill="#f7d9c4"/><rect x="40" width="20" height="20" fill="#eef1f6"/><rect x="60" width="20" height="20" fill="#9fbde6"/>
+    <rect y="20" width="20" height="20" fill="#f2b78f"/><rect x="20" y="20" width="20" height="20" fill="#eef1f6"/><rect x="40" y="20" width="20" height="20" fill="#9fbde6"/><rect x="60" y="20" width="20" height="20" fill="#f7d9c4"/>
+    <path d="M0,0 H80 M0,20 H80 M0,0 V40 M20,0 V40 M40,0 V40 M60,0 V40" stroke="#fff" stroke-width="1.4"/>
+  </pattern>
+  <g id="snow" stroke="#3f8fd8" stroke-width="2.6" stroke-linecap="round"><path d="M0,-13 V13 M-11,-6.5 L11,6.5 M-11,6.5 L11,-6.5"/></g>
+</defs>
+
+<rect x="10" y="10" width="980" height="580" fill="#fbe9dc" stroke="#333" stroke-width="3" stroke-dasharray="11 6"/>
+<text x="500" y="62" text-anchor="middle" class="st">Exact Original-Space Gram Estimator</text>
+
+<!-- row 1: forward pass (left to right) -->
+<rect x="40" y="96" width="92" height="92" rx="6" fill="#b9c9a3" stroke="#3b5f8f" stroke-width="2.4"/>
+<path d="M40,152 C70,140 100,160 132,148 V164 C100,176 70,156 40,168 z" fill="#7fb2e5"/>
+<rect x="52" y="108" width="20" height="16" fill="#e9e4d8"/><rect x="80" y="106" width="16" height="22" fill="#e9e4d8"/><rect x="104" y="110" width="18" height="14" fill="#d8cfbf"/>
+<text x="86" y="222" text-anchor="middle" class="s"><tspan class="mi">x</tspan><tspan dy="6" class="sub">01</tspan><tspan dy="-6"> (8-bit)</tspan></text>
+<line x1="138" y1="142" x2="180" y2="142" stroke="#222" stroke-width="2.6" marker-end="url(#ah)"/>
+<rect x="186" y="104" width="230" height="76" rx="10" fill="#e2f0d9" stroke="#70ad47" stroke-width="2"/>
+<text x="301" y="138" text-anchor="middle" class="t">linear part <tspan class="mi">R</tspan></text>
+<text x="301" y="168" text-anchor="middle" class="s" style="font-size:22px">resize, crop, normalise</text>
+<line x1="416" y1="142" x2="458" y2="142" stroke="#222" stroke-width="2.6" marker-end="url(#ah)"/>
+<rect x="464" y="104" width="230" height="76" rx="10" fill="#dce8f6" stroke="#4f81bd" stroke-width="2"/>
+<text x="579" y="138" text-anchor="middle" class="t">source encoder</text>
+<text x="579" y="168" text-anchor="middle" class="s">fp32, frozen</text>
+<use href="#snow" x="668" y="160"/>
+<line x1="694" y1="142" x2="736" y2="142" stroke="#222" stroke-width="2.6" marker-end="url(#ah)"/>
+<rect x="744" y="96" width="22" height="92" fill="#f2b78f" stroke="#555" stroke-width="1.4"/>
+<text x="780" y="138" class="t">pooled <tspan class="mi">f</tspan><tspan dy="6" class="sub mi">s</tspan><tspan dy="-6"> ∈ ℝ</tspan><tspan dy="-11" class="sub mi">D</tspan></text>
+<text x="780" y="170" class="s"><tspan class="mi">D</tspan> ≤ 1408</text>
+
+<!-- row 2: derivative pass (right to left) -->
+<path d="M755,192 V286 H720" fill="none" stroke="#d03b3b" stroke-width="2.6" stroke-dasharray="8 5" marker-end="url(#ahr)"/>
+<text x="770" y="256" class="s" style="fill:#d03b3b"><tspan class="mi">D</tspan> batched VJPs</text>
+<rect x="556" y="246" width="160" height="80" fill="url(#jac)" stroke="#555" stroke-width="1.4"/>
+<text x="636" y="356" text-anchor="middle" class="s"><tspan class="mi">J</tspan><tspan dy="6" class="sub">in</tspan><tspan dy="-6">: </tspan><tspan class="mi">D</tspan> × <tspan class="mi">d</tspan><tspan dy="6" class="sub">in</tspan></text>
+<line x1="550" y1="286" x2="506" y2="286" stroke="#222" stroke-width="2.6" marker-end="url(#ah)"/>
+<rect x="270" y="248" width="230" height="76" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="2"/>
+<text x="385" y="296" text-anchor="middle" class="t"><tspan class="mi">H</tspan> = <tspan class="mi">RR</tspan><tspan dy="-11" class="sub">⊤</tspan><tspan dy="11"> </tspan><tspan class="mi">J</tspan><tspan dy="6" class="sub">in</tspan><tspan dy="-17" class="sub">⊤</tspan></text>
+<text x="385" y="356" text-anchor="middle" class="s">one adjoint + one forward of <tspan class="mi">R</tspan></text>
+<line x1="264" y1="286" x2="222" y2="286" stroke="#222" stroke-width="2.6" marker-end="url(#ah)"/>
+<rect x="40" y="236" width="176" height="100" rx="10" fill="#fde2cc" stroke="#e08a3c" stroke-width="2.4"/>
+<text x="128" y="280" text-anchor="middle" class="t"><tspan class="mi">G</tspan> = <tspan class="mi">J</tspan><tspan dy="6" class="sub">in</tspan><tspan dy="-6"> </tspan><tspan class="mi">H</tspan><tspan dy="-11" class="sub">⊤</tspan></text>
+<text x="128" y="316" text-anchor="middle" class="s"><tspan class="mi">D</tspan> × <tspan class="mi">D</tspan>, float64</text>
+
+<!-- row 3: quantities -->
+<path d="M128,336 V446 H170" fill="none" stroke="#222" stroke-width="2.6" marker-end="url(#ah)"/>
+<rect x="176" y="404" width="250" height="84" rx="10" fill="#e1d5e7" stroke="#9673a6" stroke-width="2"/>
+<text x="301" y="440" text-anchor="middle" class="t">eigenvalues of</text>
+<text x="301" y="474" text-anchor="middle" class="t"><tspan class="mi">G</tspan> and <tspan class="mi">PGP</tspan><tspan dy="-11" class="sub">⊤</tspan></text>
+<line x1="426" y1="446" x2="466" y2="446" stroke="#222" stroke-width="2.6" marker-end="url(#ah)"/>
+<g fill="#fff" stroke="#e08a3c" stroke-width="2"><rect x="472" y="414" width="150" height="64" rx="32"/><rect x="636" y="414" width="160" height="64" rx="32"/><rect x="810" y="414" width="150" height="64" rx="32"/></g>
+<text x="547" y="456" text-anchor="middle" class="t"><tspan class="mi">σ</tspan><tspan dy="6" class="sub">max</tspan><tspan dy="-6">(</tspan><tspan class="mi">J</tspan>)</text>
+<text x="716" y="456" text-anchor="middle" class="t"><tspan class="mi">σ</tspan><tspan dy="6" class="sub">max</tspan><tspan dy="-6">(</tspan><tspan class="mi">PJ</tspan>)</text>
+<text x="885" y="456" text-anchor="middle" class="t">‖<tspan class="mi">J</tspan>‖<tspan dy="6" class="sub mi">F</tspan></text>
+<text x="716" y="520" text-anchor="middle" class="s">F1 variants, exact identities</text>
+<text x="500" y="566" text-anchor="middle" class="s">no 3<tspan class="mi">HW</tspan>-wide Jacobian is formed; per-image check ‖<tspan class="mi">Jv</tspan><tspan dy="6" class="sub">1</tspan><tspan dy="-6">‖ = </tspan><tspan class="mi">σ</tspan><tspan dy="6" class="sub">1</tspan></text>
+</svg>

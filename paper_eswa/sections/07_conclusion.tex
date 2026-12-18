@@ -1,0 +1,22 @@
+% ============================================================================================================
+% 7. Conclusion (ESWA version)
+% ============================================================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We asked whether one can tell in advance which remote sensing images, and which questions about them, will change their
+answers when a perturbation crafted on one vision-language model is shown to another, and whether that risk depends on
+the adversary's model. In a test whose selections were frozen before evaluation, the source encoder's Jacobian spectral
+summaries did not outperform trivial baselines, whereas the target's clean margin and its sensitivity to random noise
+outperformed them in \nSupThree{} and \nSupFour{} of $24$ cross-encoder pairs. Post hoc analyses with strength-matched
+surrogates, a variance decomposition across sources and question-level splits showed that these predictors capture the
+deployed model's fragility on specific questions, which a perturbation of the same strength without adversarial
+structure also exposes, and not the source-specific part of transfer. Further checks with a second attack seed,
+transfer-enhanced attacks, a held-out model family and three input resolutions confirmed this division: the target's
+margin stayed informative on the new family, while the part of transfer that escaped the predictors grew wherever the
+perturbation was better aligned with the target, under stronger attacks, at a matching input resolution and for
+CLIP$\to$InternVL2.5. For the assessment of deployed systems, a probe of the target at the effective attack strength is
+a cheap and adversary-agnostic screen of fragile answers against attacks of moderate transferability; the additional risk from a well-aligned source, which was largest within an encoder family,
+remains unpredictable from the quantities studied here and calls for a different kind of predictor, one that measures the
+alignment between source perturbations and the target's sensitive directions. The protocol, the matched controls and the
+per-image records will be released to support such comparisons.

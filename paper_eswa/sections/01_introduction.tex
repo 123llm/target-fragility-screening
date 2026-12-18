@@ -1,0 +1,86 @@
+% ============================================================================================================
+% I. Introduction. Numbers: numbers.tex (scripts/rev/make_eswa.py).
+% ============================================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Large vision-language models (LVLMs) answer natural-language questions about images, and they are being built into
+question-answering and decision-support systems for remote sensing imagery, as benchmarked by RSVQA
+\citep{Lobry2020RSVQA,Lobry2021RSVQABEN} and EarthVQA \citep{Wang2024EarthVQA} and as offered by assistants such as
+GeoChat \citep{Hu2023GeoChat} and LHRS-Bot \citep{Muhtar2024LHRSBot,Li2024LHRSBotNova}. Many open LVLMs reuse a small
+number of pretrained vision encoders: LLaVA-1.5 builds on CLIP ViT-L/14 \citep{Liu2024LLaVA15}; BLIP-2, InstructBLIP
+and MiniGPT-v2 share an EVA ViT-g encoder \citep{Li2023BLIP2,Dai2023InstructBLIP,Chen2023MiniGPTv2}; and Qwen2-VL uses
+its own vision transformer \citep{Wang2024Qwen2VL}. Since small norm-bounded perturbations can change the output of a
+deep network \citep{Szegedy2014Intriguing,Madry2018PGD}, an adversary who computes a perturbation on an openly
+available model can submit the perturbed image to a deployed model whose weights are not accessible. Such transfer has
+been demonstrated for LVLMs \citep{Zhao2023AttackVLM}, for attacks on shared vision encoders
+\citep{Mei2025VEAttack,Mei2026PAAttack,Zhang2026GDA} and for remote sensing LVLMs \citep{Fu2026GeoThreat}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_introduction.pdf}
+  \caption{Problem and approach. (a) One perturbation is computed per image on an open source model and shown to a
+  hidden target LVLM; whether the target's answers change varies from image to image and from question to question.
+  (b) Source-side predictors score the source model or the source--target pair, so a defender would have to know or
+  guess the attacker's model. (c) TFS probes only the deployed model, with its clean decision margin and a sign-noise
+  probe at the expected strength, and ranks question--image pairs by risk with settings frozen on calibration images.}
+  \label{fig:intro}
+\end{figure*}
+
+Published evaluations report transfer as an average over images and model pairs (Fig.~\ref{fig:intro}a). An operator
+who has to decide which inputs need protection, a second opinion or human review needs a different quantity: which
+answers are at risk. Existing work on example-level transferability answers this from the attacker's side. Adversarial
+examples can be ranked by transferability with surrogate ensembles that attack them \citep{Levy2024Ranking}, and, at
+the model level, transferability has been related to properties of the source model and to source--target similarity
+\citep{Liang2021Uncovering,Klause2025NetworkSimilarity}. These predictors need the source model or the attacked image,
+which the defender of a deployed system does not have, and whether a given example transfers to a specific black-box
+target has been argued to be unpredictable in practice \citep{Katzir2022Who} (Fig.~\ref{fig:intro}b).
+
+We start from the defender's side. To first order, a transferred perturbation flips an answer when the target's margin on
+that answer is small compared with the product of the target's local sensitivity, the strength of the perturbation that
+survives the target's resizing, and the alignment between the perturbation and the target's sensitive direction
+(Section~\ref{subsec:motivation}). Only the alignment depends on the source. If the margin and the sensitivity account for
+a substantial part of the risk, a screen that reads only the deployed model can rank answers without knowing the
+adversary.
+
+We therefore propose target-fragility screening (TFS), which ranks the question--image pairs of a deployed LVLM by
+transfer risk from two scores of the deployed model: its clean decision margin, from one query with output scores, and
+its flip rate under random sign noise at the expected budget, from black-box queries (Fig.~\ref{fig:intro}c). The budget,
+the score variant and the direction are selected on calibration images and written to a hashed write-once file before any
+screened image is attacked. We evaluate TFS on six LVLMs from three vision-encoder families under an encoder-level attack
+in the style of VEAttack \citep{Mei2025VEAttack} and an end-to-end attack in the style of Robust CLIP
+\citep{Schlarmann2024RobustCLIP}, on EarthVQA and on geographically separated RSVQA-LR tiles, against spectral summaries
+of the source encoder's Jacobian and against the best of six trivial baselines. As shown in Fig.~\ref{fig:introdata},
+the margin and noise scores outperform the best trivial baseline in \nSupThree{} and \nSupFour{} of $24$ cross-encoder
+pairs, whereas the source-side predictor does so in none; on a held-out model family, InternVL2.5, the margin score
+remains superior in \nIvSupThree{} of \nIvTestedThree{} pairs. Surrogates that keep the value distribution and power
+spectrum of each attack perturbation but randomise its phases reproduce a median of \nSurShareMedian{} of the
+cross-encoder flips, and the TFS scores track this structure-independent part rather than the adversarial excess. The
+excess, and with it the part of the risk that TFS cannot see, grows within encoder families, at matching input
+resolutions and under transfer-enhanced attacks.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figures/fig_intro_data.pdf}
+  \caption{Comparison of TFS with the source-side spectral predictor F1. Bars: share of pairs in which a predictor
+  improves on the calibration-selected best trivial baseline, on EarthVQA ($24$ cross-encoder pairs, frozen test,
+  superior after Holm correction), on geographically separated RSVQA-LR tiles ($12$ encoder-level pairs, gain interval
+  above zero) and on the held-out target InternVL2.5 ($6$ pairs, superior after Holm correction). Blue: F1 (source
+  Jacobian spectra); red and light red: the TFS margin score F3 and noise-probe score F4 (ours). Counts are written
+  above the bars; numbers from Tables~\ref{tab:main} and~\ref{tab:internvl}.}
+  \label{fig:introdata}
+\end{figure}
+
+The contributions of this article are:
+\begin{itemize}
+  \item We propose TFS, a pre-attack and adversary-agnostic screen that ranks the question--image pairs of a deployed
+  LVLM by transfer risk from the target's clean margin and its response to budget-matched sign noise, with settings
+  calibrated and frozen by hash before screening (Algorithm~\ref{alg:tfs}).
+  \item We show, under a comparison frozen before evaluation, that TFS outperforms the best trivial baseline in about
+  half of $24$ cross-encoder pairs, where source Jacobian spectral predictors do so in none, and that its margin score
+  carries over to a held-out model family and to geographically separated imagery.
+  \item We explain when TFS works with matched surrogates, a variance decomposition and question-level splits: it
+  captures the structure-independent fragility of the target, which dominates cross-encoder transfer at the tested
+  budget, and misses the adversarial alignment that dominates transfer within encoder families, at matching input
+  resolutions and under transfer-enhanced attacks.
+\end{itemize}

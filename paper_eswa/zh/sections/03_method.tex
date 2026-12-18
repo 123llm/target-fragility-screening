@@ -1,0 +1,158 @@
+% ============================================================================================================
+% III. Methodology: target-fragility screening (TFS). Definitions as frozen in configs/preregistration.yaml
+% (outcome, F3, F4, calibration rules); the first-order view is expository. No result is stated in this section.
+% ============================================================================================================
+\section{方法}
+\label{sec:method}
+
+我们提出目标脆弱性筛查（TFS）：这一程序按照被迁移对抗扰动翻转的风险，对部署的 LVLM 的问题-图像对进行排序。
+TFS 在任何攻击发生之前运行，只读取部署模型，且无需知道攻击者将使用的模型。
+第~\ref{subsec:problem}~节定义任务、威胁模型和结果。第~\ref{subsec:motivation}~节说明迁移翻转的哪些因素属于
+目标模型。第~\ref{subsec:scores}~节定义 TFS 的两个脆弱性分数，第~\ref{subsec:screen}~节说明这两个分数的设置
+如何校准、冻结并用于筛查。
+图~\ref{fig:framework} 给出了本研究中实际运行的完整流程。在步骤~1 中，仅在校准图像上，在预算网格上基于开源模型
+生成参考扰动，查询部署的目标模型，并选出预算 $\epsilon^\ast$、每个 TFS 分数的变体和方向，以及供评估使用的最优
+平凡基线 $b^\ast_p$，将其写入一个一次性写入文件，并记录该文件的 SHA-256 哈希值。在步骤~2 中，哈希值被记录之前，
+筛查和检验拒绝运行；随后在留出图像上计算冻结的分数，并将其与源端预测量和最优平凡基线进行比较（N1），同时进行
+可靠性检验 N2 和 N3，并给出描述性迁移矩阵 D1。任何分数都不读取受攻击图像或攻击结果。
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_framework.pdf}
+  \caption{TFS 及其冻结评估的概览。步骤~1（左）在校准图像上校准并冻结 TFS 的设置；步骤~2（右）用冻结的设置筛查留出
+  图像并检验分数。}
+  \label{fig:framework}
+\end{figure}
+
+\subsection{问题表述与威胁模型}
+\label{subsec:problem}
+
+一幅图像是数组 $x\in\{0,\dots,255\}^{3\times H\times W}$，在其原生分辨率下记作 $x_{01}=x/255$。所有扰动均
+定义在这一原始 8 位像素空间中，因此无论模型的输入尺寸如何，同一个扰动对每个模型都有意义。每幅图像带有是/否
+问题 $Q(x)$，其答案为 $a(q)\in\{\textsc{Yes},\textsc{No}\}$；这些问题在按问题类型和答案划分的层内一次性划分
+为设计问题 $Q_{\mathrm d}(x)$（三分之一）和评估问题 $Q_{\mathrm e}(x)$（三分之二）：攻击者可以使用前者，结果
+则在后者上测量。部署模型即\emph{目标模型} $t$，它以固定提示词和贪心解码作答，其回复被解析为 $\hat
+a_t(x,q)\in\{\textsc{Yes},\textsc{No},\textsc{Invalid}\}$。每个目标模型有一个视觉编码器族 $\phi(t)$。
+\emph{源模型} $s$ 是一个视觉编码器（编码器级攻击，A-enc）或一个 LVLM（端到端攻击，A-e2e）；\emph{配对}为
+$p=(\alpha,s,t)$，其中攻击族 $\alpha\in\{\text{A-enc},\text{A-e2e}\}$；若 $\phi(s)\neq\phi(t)$，则称其为
+\emph{跨编码器}配对。
+
+对于配对 $p$、预算 $\epsilon$（以 8 位灰度级计）和随机种子 $r$，攻击者为每幅图像和每个源模型计算一幅扰动
+图像：
+\begin{equation}
+  \tilde x = \Pi_{\mathcal G}\!\left(x_{01}+\delta\right),\qquad \|\delta\|_\infty\le \epsilon/255,
+  \label{eq:threat}
+\end{equation}
+其中 $\Pi_{\mathcal G}$ 将值裁剪到 $[0,1]$ 并舍入到 8 位网格，从而 $\tilde x$ 是有效的图像文件，且
+$\|255(\tilde x-x_{01})\|_\infty\le\epsilon$ 严格成立。扰动是非定向的，并由所有问题和目标模型共享。攻击者对
+源模型具有白盒访问权限，对目标模型则没有任何访问权限。防御者拥有部署的目标模型和一组带答案标签的校准图像，
+但不知道源模型。
+
+令 $C_t(x)=\{q\in Q_{\mathrm e}(x):\hat a_t(x,q)=a(q)\}$ 为 $t$ 在干净图像上回答正确的评估问题。需要筛查的量
+是图像 $x$ 在配对 $p$ 下的翻转率
+\begin{equation}
+  y_p(x)=\frac{1}{|C_t(x)|}\sum_{q\in C_t(x)}
+  \mathbb 1\!\left[\hat a_t(\tilde x,q)\in\{\textsc{Yes},\textsc{No}\}\setminus\{a(q)\}\right],
+  \label{eq:outcome}
+\end{equation}
+即干净图像上回答正确的评估问题中，答案变为另一有效类别的比例。若 $|C_t(x)|<5$，则该图像对目标模型 $t$ 予以
+排除；无效回复不计为翻转。式~(\ref{eq:outcome}) 中的求和项是问题级结果，TFS 也对其进行排序。如果一种筛查在
+不访问 $s$ 的情况下，按 $y_p$ 对图像或问题-图像对排序的效果优于无需计算代价的统计量，它就是有用的。
+
+\subsection{迁移翻转的哪些因素属于目标模型}
+\label{subsec:motivation}
+
+一阶展开可以说明，不使用源模型的筛查能够捕捉什么。令 $x_{\mathrm{in}}^t=R_tx_{01}+b_t$ 为目标 $t$ 经其自身
+缩放和归一化后的输入，$\delta$ 为式~(\ref{eq:threat}) 中的扰动。在一阶近似下，干净图像上回答正确的问题的决策
+间隔变化 $\langle\nabla_{\mathrm{in}}m_t(x,q),R_t\delta\rangle$，因此当
+\begin{equation}
+  m_t(x,q)\;<\;\big\|\nabla_{\mathrm{in}}m_t(x,q)\big\|\,\big\|R_t\delta\big\|\,\cos\theta_{s,t}(x,q),
+  \label{eq:firstorder}
+\end{equation}
+时答案发生翻转，其中 $m_t(x,q)$ 是下文式~(\ref{eq:margin}) 定义的干净样本决策间隔，$\theta_{s,t}(x,q)$ 为
+$R_t\delta$ 与 $-\nabla_{\mathrm{in}}m_t(x,q)$ 之间的夹角。四个因素中有三个属于部署模型。决策间隔 $m_t$ 和
+局部敏感性 $\|\nabla_{\mathrm{in}}m_t\|$ 是目标模型、图像和问题的性质。有效强度 $\|R_t\delta\|$ 是经目标模型
+缩放后保留下来的部分；它取决于 $\delta$ 的空间频率成分和目标模型的输入分辨率，而不取决于 $\delta$ 的方向。
+只有对齐 $\cos\theta_{s,t}$ 同时取决于源模型和目标模型。因此，只读取目标模型的筛查可以在预期强度下估计前两个
+因素，而对齐则是它无法看到的那部分风险。相反，在源模型上计算的预测量只能通过对齐触及这一风险，而且只有在源
+模型的敏感方向与目标模型的敏感方向重合时才能做到。该展开是针对大预算下非线性模型的一种启发式论证；
+第~\ref{subsec:analysis}~节将每个攻击与一个保持其强度和频谱但破坏其对抗结构的替代扰动进行比较，以测量不需要
+对齐的那部分翻转所占的比例。
+
+\subsection{目标脆弱性分数}
+\label{subsec:scores}
+
+TFS 有两个分数，各对应式~(\ref{eq:firstorder}) 中的一个目标端因素。决策间隔分数使用对目标模型的一次干净查询，
+该查询返回首个答案词元的得分。问题 $q$ 的干净样本决策间隔为
+\begin{equation}
+  m_t(x,q)=z_t\!\left(a(q)\mid x,q\right)-z_t\!\left(\bar a(q)\mid x,q\right),
+  \label{eq:margin}
+\end{equation}
+其中 $z_t(\cdot\mid x,q)$ 是目标模型的首个答案词元得分，$\bar a(q)$ 为另一答案类别。图像级决策间隔分数 F3 以
+中位数、最小值或小于 1 的决策间隔所占比例来概括 $\{m_t(x,q):q\in C_t(x)\}$；决策间隔小表示答案脆弱。噪声探测
+分数 F4 不使用梯度，在预期强度下度量局部敏感性。它将攻击替换为随机符号噪声 $\delta_k=\epsilon\,\mathrm{sign}(\xi_k)
+/255$，$\xi_k\sim\mathcal N(0,I)$，每幅图像的每次抽样使用固定的随机种子，并对 $K$ 次抽样取平均：
+\begin{equation}
+  \mathrm{F4}_t(x)=\frac1K\sum_{k=1}^{K}\frac{1}{|C_t(x)|}\sum_{q\in C_t(x)}
+  \mathbb 1\!\left[\hat a_t\!\left(\Pi_{\mathcal G}(x_{01}+\delta_k),q\right)\in\{\textsc{Yes},\textsc{No}\}
+  \setminus\{a(q)\}\right],
+  \label{eq:noise}
+\end{equation}
+即把攻击替换为噪声后的式~(\ref{eq:outcome}) 翻转率。在问题级，负决策间隔 $-m_t(x,q)$ 和式~(\ref{eq:noise})
+中的噪声翻转指示量对单个问题-图像对进行排序。F3 每幅图像需要一次前向传播，并需要目标模型的输出得分；F4 需要
+$K$ 次批量查询，且只需要目标模型的回答，因此适用于黑盒部署。两个分数都把问题限定在 $C_t(x)$ 内，因此要使用
+校准图像和被筛查图像的答案标签；若以干净图像上的回答代替标签，则二者将不再需要标签。
+
+\begin{algorithm}[t]
+\caption{目标脆弱性筛查（TFS）}
+\label{alg:tfs}
+\begin{algorithmic}[1]
+\Require 目标模型 $t$；带问题和标签的校准图像 $\mathcal X_{\mathrm c}$；开源的源模型 $\mathcal S$；
+预算网格 $\mathcal E$；决策间隔变体 $\mathcal V$；噪声抽样次数 $K$；待筛查图像 $\mathcal X$
+\Ensure 冻结设置 $\Theta$ 及其哈希值 $h$；$\mathcal X$ 的风险排序
+\For{$x\in\mathcal X_{\mathrm c}$}
+  \State 查询 $t$ 一次；按式~(\ref{eq:margin}) 计算 $C_t(x)$ 和 $m_t(x,q)$
+  \For{$\epsilon\in\mathcal E$，$s\in\mathcal S$}
+    \State 在 $s$ 上按式~(\ref{eq:threat}) 生成 $\tilde x$；查询 $t$；按式~(\ref{eq:outcome}) 计算 $y_{(\alpha,s,t)}(x)$
+    \State 按式~(\ref{eq:noise}) 计算预算 $\epsilon$ 下的 $\mathrm{F4}_t(x)$
+  \EndFor
+\EndFor
+\State $\epsilon^\ast\gets$ $\mathcal E$ 中满足翻转率规则的最小 $\epsilon$，否则取 $\max\mathcal E$
+\For{每个校准配对 $p$}
+  \State 在 $\epsilon^\ast$ 下，$v^\ast_p\gets\arg\max_{v\in\mathcal V}|\rho_S(\mathrm{F3}^{v},y_p)|$；
+  $\sigma_p\gets$ $\rho_S(\mathrm{F3}^{v^\ast_p},y_p)$ 与 $\rho_S(\mathrm{F4},y_p)$ 的符号
+\EndFor
+\State 将 $\Theta=(\epsilon^\ast,\{v^\ast_p,\sigma_p\})$ 写入一次性写入文件；记录其 SHA-256 哈希值 $h$
+\If{$h$ 未被记录} \State 拒绝筛查 \EndIf
+\For{$x\in\mathcal X$}
+  \State 按式~(\ref{eq:margin}) 计算 $\mathrm{F3}^{v^\ast}(x)$，按式~(\ref{eq:noise}) 计算 $\epsilon^\ast$ 下的 $\mathrm{F4}_t(x)$
+\EndFor
+\State \Return 按带符号分数排序的图像和问题-图像对
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{校准、冻结与筛查}
+\label{subsec:screen}
+
+算法~\ref{alg:tfs} 概括了 TFS，图~\ref{fig:tfsflow} 展示了其各步骤之间的联系。所有依赖于结果的选择都在校准
+图像上作出，并在任何待筛查图像受到攻击之前冻结（第~1--15~行）。防御者在开源模型上、以预算网格 $\mathcal E$
+中的每个预算生成参考扰动，并在这些扰动图像上查询目标模型（第~1--7~行）。筛查预算 $\epsilon^\ast$ 取满足以下
+条件的最小预算：至少 $75\%$ 的校准配对的平均翻转率不低于 $0.10$，且没有配对超过 $0.90$；若没有预算满足条件，
+则令 $\epsilon^\ast=\max\mathcal E$，并将结果标注为在兜底预算下得到（第~8~行）。进入这一规则的只有翻转率。
+在 $\epsilon^\ast$ 下，每个校准配对的决策间隔变体取与 $y_p$ 的 Spearman 相关 $\rho_S$ 绝对值最大者，每个分数
+的方向取其校准相关系数的符号（第~9--11~行）。分数本身从不读取源模型：源模型只通过在三种决策间隔概括量之间的
+选择进入，而 F4 只有一个变体。这些设置写入一个一次性写入文件，其 SHA-256 哈希值记录在决策日志中；在哈希值被
+记录之前，筛查代码拒绝运行（第~12--15~行）。此后，筛查对每幅图像需要一次干净查询和 $K$ 次加噪查询
+（第~16--19~行），并返回两个排序：一个是图像的排序，一个是问题-图像对的排序（第~19~行）。在本研究中，同一
+文件还冻结了评估中作为对照方法的预测量和基线选择（第~\ref{subsec:setup}~节）；该文件在内部冻结，未提交至
+公开注册平台；该文件、决策日志和哈希值将随论文一同公开。
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figures/fig3_tfs.pdf}
+  \caption{TFS 各步骤之间联系的概览。校准（上）对每个部署的目标模型运行一次，最终得到一个记录了哈希值的一次性
+  写入文件；筛查（下）只读取该文件和部署的目标模型，分为两个并行分支：一次干净查询用于决策间隔分数 F3，$K$ 次
+  符号噪声查询用于噪声探测分数 F4，其输出为图像的排序和问题-图像对的排序。黑色箭头：数据流；蓝色虚线箭头：
+  冻结设置。}
+  \label{fig:tfsflow}
+\end{figure}

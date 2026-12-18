@@ -1,0 +1,32 @@
+% ============================================================================================================
+% V. Discussion (no subsections; about 400 words, at most 450)
+% ============================================================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+The results locate most of the predictable transfer risk in the deployed model. A surrogate with the strength and
+spectrum of the attack but without its alignment reproduces much of the cross-encoder flips, the shared image component
+dominates the reproducible variance, and both TFS scores follow the surrogate's flips and not the attack's excess. This
+reconciles the two positions on example-level transfer: examples can be ranked \citep{Levy2024Ranking}, but the ranking
+reflects the fragility of the target, whereas whether a specific source transfers to it stays hard to predict without
+access to it \citep{Katzir2022Who}.
+
+For an operator, TFS gives a screen that needs no assumption about the adversary. Where output scores are available, the margin score is the more dependable choice, because it carried over to
+a held-out model family; where only answers are available, the noise probe should match the effective strength at the
+model input rather than the nominal budget and average several draws. Risk should be assessed per question. TFS does not see the extra flips of a well-aligned
+source: within an encoder family, at a matching input resolution, for CLIP$\to$InternVL2.5 and under transfer-enhanced
+attacks, the excess over the surrogate grew and the noise probe weakened. A deployment with a public vision encoder
+should therefore also be evaluated with the strongest transfer attacks available.
+
+The evidence has limits. All comparisons ran at the floor budget of $16/255$, where perturbations are often visible.
+Two targets do not exceed the majority rate, and the outcome is noisy across questions, which bounds every attainable
+correlation. The six frozen targets span three encoder families, so pairs are
+not independent replications. The margin variant was selected per calibration pair, and both scores used answer labels
+through the clean-correct questions; a label-free version and a single variant per target were not evaluated. The held-out
+target, the second dataset and the analyses of Section~\ref{subsec:analysis} were defined after the frozen evaluation,
+without multiplicity correction, and the protocol was frozen and hashed internally rather than publicly registered. The
+surrogate does not separate alignment from other higher-order structure.
+
+The study covers untargeted digital $\ell_\infty$ perturbations, general-purpose LVLMs and yes/no questions on optical
+imagery; targeted, physical and SAR settings and defended or proprietary models remain open. Its purpose is the
+robustness assessment of civil systems, and it introduces no new attack.

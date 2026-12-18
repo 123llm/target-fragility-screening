@@ -1,0 +1,68 @@
+% ============================================================================================================
+% 6. Discussion (ESWA version)
+% ============================================================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Answers to the research questions}
+\label{sec:disc:rq}
+
+For RQ1, two of three candidate families ranked images better than the best trivial baseline in a test whose selections
+were frozen before evaluation: the target's clean margin and its sensitivity to random noise. The source-side Jacobian
+spectral summaries did not, and they were largely collinear with a cheaper source statistic, the gradient norm. For RQ2,
+the post hoc analyses show that the successful predictors capture the target's fragility on particular questions about
+an image and not source-specific transfer. Most of the reproducible variance of the outcome is shared across sources; a
+surrogate with the strength and spectrum of the attack but without its adversarial alignment reproduces much of the
+cross-encoder flips; the predictors follow the surrogate's flips and not the attack's excess over them; and the signal
+disappears when predictor and outcome are computed on different questions of the same image. In the terms of
+Eq.~\eqref{eq:firstorder}, the predictable factors are the target's margin and sensitivity, while the alignment between a
+source's perturbation and the target, the only factor that would make transfer source-specific, was not predicted by any
+pre-attack or post-attack quantity we examined. This reconciles the two positions in the literature on example-level
+transfer: images or examples can be ranked \citep{Levy2024Ranking}, but the ranking reflects how fragile the target is,
+not whether a specific source transfers to it, which is consistent with the view that the latter is hard to predict
+under black-box access \citep{Katzir2022Who}. For RQ3, the division between a predictable fragility of the target and an unpredicted alignment with the source
+held under every check, but the balance between the two shifted. End-to-end transfer was as reproducible across seeds as
+encoder-level transfer and did not depend on the questions the attack was designed on. The target's margin was the
+predictor that generalised: on InternVL2.5, a model family outside the design, it was superior in \nIvSupThree{} of
+\nIvTestedThree{} pairs. The noise probe did not generalise as well: it lost its advantage on InternVL2.5, to which the
+perturbations transferred mainly through adversarial structure, and weakened under transfer-enhanced attacks. Input
+resolution showed what governs the alignment: the same Qwen2-VL weights lost most of the same-encoder advantage at a
+mismatched input size and gained transfer from EVA at a matching one, while their sensitivity to surrogates hardly
+changed. The more the adversary aligns its perturbation with the target, the less of the risk a pre-attack probe sees.
+
+\subsection{Implications for robustness assessment of remote sensing VQA systems}
+\label{sec:disc:practice}
+
+For an operator of a question-answering system on remote sensing imagery, the findings suggest a simple procedure.
+Probing the deployed model with structure-free perturbations whose effective strength at the model input matches the
+expected attack (a surrogate of a perturbation from any open model, or band-limited noise) flags the question--image
+pairs whose answers are most likely to change under a transferred attack, without any assumption about the adversary's
+model. Where the operator can read the output scores, the clean margin of each answer is the more dependable of the two
+indicators: it was the one that carried over to the held-out model family. Three cautions apply. First, the probe must be strong at the model input, not only at the nominal budget: sign noise
+at the native resolution keeps only \nEnergyRandTwoTwoFour{} of its energy after resizing to a $224^2$ input, which
+explains part of the weakness of a single random probe.
+Second, the probe does not capture the extra flips of a well-aligned source, which were large within an encoder family:
+a deployment whose vision encoder is publicly available should be treated as exposed to white-box-strength attacks
+regardless of what a probe shows, and MiniGPT-v2 and GeoChat show that a different input resolution alone can reduce this
+exposure. Third, the probe ranks the answers at risk from transfer attacks of moderate strength; against
+transfer-enhanced attacks and ensembles its ranking weakens (Section~\ref{sec:res:robust}), so it complements, and
+does not replace, an evaluation with the strongest transfer attacks available. Because the outcome is a property of question--image pairs, risk should be assessed per question rather than
+per image.
+
+\subsection{Limitations}
+\label{sec:disc:limits}
+
+All tests ran at the floor budget of $16/255$, where perturbations are often visible; the frozen test was not run at
+$4/255$, where cross-encoder flip rates are $0.024$ to $0.137$. Two targets do not exceed the majority rate; the
+target-side findings survive their removal and the restriction to consensus questions, but their clean-correct questions
+are a weak basis for an image-level outcome. The outcome is reproducible across attack seeds but noisy across questions,
+which bounds every attainable correlation, and the single-seed random probe adds its own noise. The six frozen targets
+span three encoder families, so pairs are not independent replications, and the same-encoder versus cross-encoder
+contrasts are descriptive. Results hold for each target at its deployed precision. The surrogate removes the spatial
+alignment of a perturbation while keeping its spectrum; it does not separate alignment from other higher-order structure,
+and the first-order view of Eq.~\eqref{eq:firstorder} is a heuristic at this budget. The analyses of
+Sections~\ref{sec:res:controls}--\ref{sec:res:robust} were defined after the frozen evaluation and in response to it; they
+were not corrected for multiplicity and should be read as explanations of the frozen result to be confirmed in new
+data. The protocol was frozen and hashed internally but not publicly registered. The study covers untargeted digital
+$\ell_\infty$ perturbations, general-purpose LVLMs and yes/no questions on optical remote sensing images; targeted and
+physical attacks, other sensors such as SAR, proprietary models and defended models are outside its scope.

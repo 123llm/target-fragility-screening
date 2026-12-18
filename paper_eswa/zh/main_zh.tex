@@ -1,0 +1,88 @@
+% ============================================================================================================
+% ESWA 稿中文对照版（供作者阅读、批注；不用于投稿）。与英文版 ../main.tex 逐节对应：
+%   正文 sections/*.tex 为英文 ../sections/*.tex 的译文；数字全部来自 ../numbers.tex（与英文版同一份），
+%   表格行来自 tables/body/*.tex（由 ../tables/body/*.tex 经 scripts/rev/make_zh_tables.py 译出表头），图为 figures/ 中的中文版。
+% 编译（XeLaTeX）：xelatex main_zh && bibtex main_zh && xelatex main_zh && xelatex main_zh
+% 补充材料引用（\ref{S-...}）指向英文补充材料 ../supplement.pdf 的编号。
+% ============================================================================================================
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{xeCJK}
+\setCJKmainfont{SimSun}[AutoFakeBold=2.5,AutoFakeSlant]
+\setCJKsansfont{SimHei}
+\setCJKmonofont{SimSun}
+\xeCJKsetup{CJKspace=false}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{rotating}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{lineno}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue, filecolor=blue}
+\usepackage{xr}
+\externaldocument[S-]{../supplement}
+\usepackage{geometry}
+\geometry{a4paper,margin=2.5cm}
+\linespread{1.4}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\input{../numbers.tex}
+% 表格行由生成文件读入；TeX 原语 \input 可在表格单元内使用
+\makeatletter\newcommand{\tablebody}[1]{\@@input #1 }\makeatother
+\newcommand{\Fone}{F1}
+\newcommand{\Fthree}{F3}
+\newcommand{\Ffour}{F4}
+% 中文名称
+\abstracttitle{摘要}
+\keywordtitle{关键词}
+\keywordtitlesep{：}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\appendixname}{附录}
+\floatname{algorithm}{算法}
+\algrenewcommand\algorithmicrequire{\textbf{输入：}}
+\algrenewcommand\algorithmicensure{\textbf{输出：}}
+\makeatletter
+\renewcommand{\fnum@figure}{\figurename~\thefigure}
+\renewcommand{\fnum@table}{\tablename~\thetable}
+\makeatother
+\journal{Expert Systems with Applications（中文对照稿）}
+
+\begin{document}
+\begin{frontmatter}
+\title{目标脆弱性筛查：预判迁移对抗攻击会改变遥感视觉问答中的哪些回答}
+
+% Author block removed for the public repository (as in the anonymised English manuscript).
+
+\input{sections/00_abstract.tex}
+\end{frontmatter}
+\linenumbers
+
+\input{sections/01_introduction.tex}
+\input{sections/02_related.tex}
+\input{sections/03_method.tex}
+\input{sections/04_experiments.tex}
+\input{sections/05_discussion.tex}
+\input{sections/06_conclusion.tex}
+
+\section*{数据可用性}
+本研究使用的全部数据集（EarthVQA、RSVQA-LR、LHRS-Bench、RSICD 和 DIOR-RSVG）均可从其原始提供方公开获取，所用模型均为
+公开的检查点；由于原始影像受这些数据集许可协议的约束，作者不再分发原始影像。冻结的协议、记录了哈希值的决策日志、存档的
+扰动、逐图像结果文件以及生成全部图表的分析脚本，可在合理请求下向通信作者索取，并将在论文发表时存放于公开仓库。
+
+\input{sections/08_appendix.tex}
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{../references}
+
+\end{document}

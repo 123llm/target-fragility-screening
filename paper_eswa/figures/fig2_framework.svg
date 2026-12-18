@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1410" viewBox="0 0 1600 1410">
+<!-- Fig. 2: TFS (Step 1) and its frozen evaluation (Step 2), side by side for an upright figure at the text width.
+     Hand-written SVG; all matrices, bars and intervals are schematic illustrations, no result is shown. -->
+<title>Overview of TFS and of its frozen evaluation</title>
+<defs>
+  <style>
+    text{font-family:'Times New Roman','Cambria Math',Times,serif;fill:#1a1a1a}
+    .st{font-size:42px;font-weight:bold;font-style:italic}
+    .pt{font-size:27px;font-weight:bold}
+    .h{font-size:24px}
+    .hb{font-size:24px;font-weight:bold}
+    .t{font-size:23px}
+    .s{font-size:22px;fill:#333}
+    .mi{font-style:italic}
+    .eq{font-size:24px}
+    .sub{font-size:21.5px}
+    .n{font-size:22px;text-anchor:middle}
+  </style>
+  <pattern id="heat" width="88" height="72" patternUnits="userSpaceOnUse">
+    <rect width="22" height="18" fill="#c9daf0"/><rect x="22" width="22" height="18" fill="#f7d9c4"/><rect x="44" width="22" height="18" fill="#7fa6d9"/><rect x="66" width="22" height="18" fill="#eef1f6"/>
+    <rect y="18" width="22" height="18" fill="#eef1f6"/><rect x="22" y="18" width="22" height="18" fill="#9fbde6"/><rect x="44" y="18" width="22" height="18" fill="#f2b78f"/><rect x="66" y="18" width="22" height="18" fill="#c9daf0"/>
+    <rect y="36" width="22" height="18" fill="#f2b78f"/><rect x="22" y="36" width="22" height="18" fill="#eef1f6"/><rect x="44" y="36" width="22" height="18" fill="#c9daf0"/><rect x="66" y="36" width="22" height="18" fill="#f9c999"/>
+    <rect y="54" width="22" height="18" fill="#9fbde6"/><rect x="22" y="54" width="22" height="18" fill="#f9c999"/><rect x="44" y="54" width="22" height="18" fill="#eef1f6"/><rect x="66" y="54" width="22" height="18" fill="#7fa6d9"/>
+    <path d="M0,0 H88 M0,18 H88 M0,36 H88 M0,54 H88 M0,0 V72 M22,0 V72 M44,0 V72 M66,0 V72" stroke="#fff" stroke-width="1.4"/>
+  </pattern>
+  <pattern id="flip" width="90" height="36" patternUnits="userSpaceOnUse">
+    <rect width="30" height="18" fill="#fde2cc"/><rect x="30" width="30" height="18" fill="#f9c08f"/><rect x="60" width="30" height="18" fill="#f08a3c"/>
+    <rect y="18" width="30" height="18" fill="#fdf0e4"/><rect x="30" y="18" width="30" height="18" fill="#fde2cc"/><rect x="60" y="18" width="30" height="18" fill="#f9c08f"/>
+    <path d="M0,0 H90 M0,18 H90 M0,0 V36 M30,0 V36 M60,0 V36" stroke="#fff" stroke-width="1.4"/>
+  </pattern>
+  <g id="db"><path d="M4,16 v76 a46,14 0 0 0 92,0 v-76" fill="#8fb3e3" stroke="#2f5d8a" stroke-width="2.4"/><ellipse cx="50" cy="16" rx="46" ry="14" fill="#b7cdee" stroke="#2f5d8a" stroke-width="2.4"/><path d="M4,42 a46,14 0 0 0 92,0 M4,68 a46,14 0 0 0 92,0" fill="none" stroke="#2f5d8a" stroke-width="2"/></g>
+  <g id="robot"><line x1="28" y1="2" x2="28" y2="9" stroke="#333" stroke-width="2"/><circle cx="28" cy="4" r="3.5" fill="#e0453a" stroke="#333" stroke-width="1.4"/>
+    <rect x="6" y="9" width="44" height="30" rx="8" fill="currentColor" stroke="#333" stroke-width="2"/>
+    <circle cx="19" cy="23" r="6" fill="#fff" stroke="#333" stroke-width="1.6"/><circle cx="37" cy="23" r="6" fill="#fff" stroke="#333" stroke-width="1.6"/>
+    <circle cx="19" cy="24" r="2.5" fill="#333"/><circle cx="37" cy="24" r="2.5" fill="#333"/>
+    <rect x="12" y="42" width="32" height="14" rx="4" fill="currentColor" stroke="#333" stroke-width="2"/></g>
+  <g id="lock"><path d="M10,16 v-5 a7,7 0 0 1 14,0 v5" fill="none" stroke="#444" stroke-width="2.6"/><rect x="6" y="15" width="22" height="17" rx="3" fill="#f5c04a" stroke="#444" stroke-width="2"/><circle cx="17" cy="23" r="2.4" fill="#444"/></g>
+  <g id="doc"><path d="M4,2 h24 l9,9 v38 h-33 z" fill="#fff" stroke="#444" stroke-width="2"/><path d="M28,2 v9 h9" fill="none" stroke="#444" stroke-width="2"/><path d="M10,18 h20 M10,25 h20 M10,32 h13" stroke="#8a8a8a" stroke-width="2"/></g>
+  <g id="snow" stroke="#3f8fd8" stroke-width="2.6" stroke-linecap="round"><path d="M0,-14 V14 M-12,-7 L12,7 M-12,7 L12,-7"/><path d="M-4,-11 L0,-7 L4,-11 M-4,11 L0,7 L4,11"/></g>
+  <g id="tile"><rect width="50" height="50" rx="4" fill="#b9c9a3" stroke="#3b5f8f" stroke-width="2"/><path d="M0,30 C16,24 32,36 50,28 V38 C32,46 16,34 0,40 z" fill="#7fb2e5"/><rect x="6" y="6" width="12" height="10" fill="#e9e4d8"/><rect x="24" y="5" width="10" height="13" fill="#e9e4d8"/><rect x="38" y="7" width="8" height="9" fill="#d8cfbf"/>
+    <g fill="#e0453a"><circle cx="10" cy="22" r="1.8"/><circle cx="30" cy="20" r="1.8"/><circle cx="42" cy="42" r="1.8"/><circle cx="18" cy="44" r="1.8"/><circle cx="44" cy="22" r="1.8"/></g></g>
+</defs>
+<rect x="14" y="14" width="776" height="1240" fill="#f9dde3" stroke="#333" stroke-width="3" stroke-dasharray="11 6"/>
+<rect x="810" y="14" width="776" height="1240" fill="#dfe3f4" stroke="#333" stroke-width="3" stroke-dasharray="11 6"/>
+<text x="402" y="66" text-anchor="middle" class="st" font-size="42">Step 1: Calibrate and Freeze TFS</text>
+<text x="1198" y="66" text-anchor="middle" class="st" font-size="42">Step 2: Screen and Test</text>
+<!-- Step 1, panel A -->
+<rect x="30" y="86" width="744" height="614" fill="#fdf3e7"/>
+<text x="46" y="122" class="pt" font-size="27">Calibration split: perturb, query and measure</text>
+<use href="#db" x="46" y="150"/>
+<text x="96" y="290" text-anchor="middle" class="hb" font-size="24">EarthVQA</text>
+<text x="96" y="314" text-anchor="middle" class="s" font-size="22">validation split</text>
+<circle cx="184" cy="180" r="15" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="184" y="187" class="n" font-size="22">1</text>
+<line x1="150" y1="204" x2="208" y2="204" stroke="#222" stroke-width="2.4"/><path d="M220,204 l-12,-5.5 v11 z" fill="#222"/>
+<text x="184" y="234" text-anchor="middle" class="s" font-size="22">seeded</text><text x="184" y="258" text-anchor="middle" class="s" font-size="22">split</text>
+<rect x="224" y="146" width="216" height="38" rx="5" fill="#e9e9e9" stroke="#999" stroke-width="1.6"/>
+<text x="332" y="172" text-anchor="middle" class="s" style="fill:#777" font-size="22">pilot 300 (excluded)</text>
+<line x1="236" y1="165" x2="428" y2="165" stroke="#d03b3b" stroke-width="2"/>
+<rect x="224" y="192" width="216" height="38" rx="5" fill="#cdebe0" stroke="#1f9e78" stroke-width="1.8"/>
+<text x="332" y="219" text-anchor="middle" class="t" font-size="23">calibration C: 300</text>
+<rect x="224" y="238" width="216" height="38" rx="5" fill="#d6e0ee" stroke="#56708a" stroke-width="1.8"/>
+<text x="332" y="265" text-anchor="middle" class="t" font-size="23">evaluation E: 1069</text>
+<rect x="224" y="288" width="216" height="80" rx="5" fill="#fff" stroke="#999" stroke-width="1.4"/>
+<circle cx="272" cy="328" r="28" fill="none" stroke="#1f9e78" stroke-width="1.6" stroke-dasharray="5 3"/>
+<g fill="#cdebe0" stroke="#1f9e78" stroke-width="1.5"><rect x="257" y="313" width="14" height="14"/><rect x="274" y="320" width="14" height="14"/><rect x="260" y="332" width="14" height="14"/></g>
+<circle cx="380" cy="328" r="34" fill="none" stroke="#56708a" stroke-width="1.6" stroke-dasharray="5 3"/>
+<g fill="#d6e0ee" stroke="#56708a" stroke-width="1.5"><rect x="356" y="308" width="14" height="14"/><rect x="373" y="312" width="14" height="14"/><rect x="389" y="320" width="14" height="14"/><rect x="363" y="330" width="14" height="14"/><rect x="380" y="338" width="14" height="14"/></g>
+<text x="332" y="394" text-anchor="middle" class="s" font-size="22">RSVQA-LR: 5 km buffer</text>
+<path d="M440,211 H452 V351 H456" fill="none" stroke="#222" stroke-width="2.2"/><path d="M468,351 l-12,-5.5 v11 z" fill="#222"/>
+<circle cx="474" cy="150" r="15" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="474" y="157" class="n" font-size="22">2</text><text x="494" y="158" class="h" font-size="24">Attack on a source</text>
+<rect x="500" y="172" width="144" height="38" rx="6" fill="#dce8f6" stroke="#4f81bd" stroke-width="1.8"/><text x="572" y="198" text-anchor="middle" class="s" font-size="22">pooled tokens</text>
+<rect x="500" y="218" width="144" height="38" rx="6" fill="#dce8f6" stroke="#4f81bd" stroke-width="1.8"/><text x="572" y="244" text-anchor="middle" class="s" font-size="22">ViT blocks</text>
+<rect x="500" y="264" width="144" height="38" rx="6" fill="#dce8f6" stroke="#4f81bd" stroke-width="1.8"/><text x="572" y="290" text-anchor="middle" class="s" font-size="22">patch embed.</text>
+<path d="M572,264 V256 M572,218 V210" stroke="#222" stroke-width="2"/><path d="M572,210 l-5.5,12 h11 z" fill="#222"/>
+<use href="#snow" x="482" y="237" transform="translate(482,237) scale(0.85) translate(-482,-237)"/>
+<circle cx="690" cy="191" r="18" fill="#fff" stroke="#d03b3b" stroke-width="2.2"/><text x="690" y="199" text-anchor="middle" class="eq mi" font-size="24">ℓ</text>
+<line x1="644" y1="191" x2="660" y2="191" stroke="#222" stroke-width="2"/><path d="M672,191 l-12,-5.5 v11 z" fill="#222"/>
+<path d="M690,209 V314 H495 V318" fill="none" stroke="#d03b3b" stroke-width="2.4" stroke-dasharray="7 4"/><path d="M495,326 l-5.5,-12 h11 z" fill="#d03b3b"/>
+<text x="700" y="268" class="eq" style="fill:#d03b3b" font-size="24">∇</text>
+<use href="#tile" x="470" y="326"/>
+<line x1="512" y1="326" x2="522" y2="314" stroke="#222" stroke-width="2"/><path d="M529,305 l-1.5,12.5 l-8.4,-7 z" fill="#222"/>
+<text x="530" y="348" class="s" font-size="22"><tspan class="mi">x̃</tspan> = Π(<tspan class="mi">x</tspan><tspan dy="5" class="sub">01</tspan><tspan dy="-5"> + </tspan><tspan class="mi">δ</tspan>)</text>
+<text x="530" y="374" class="s" font-size="22">‖<tspan class="mi">δ</tspan>‖<tspan dy="5" class="sub">∞</tspan><tspan dy="-5"> ≤ </tspan><tspan class="mi">ε</tspan>/255</text>
+<text x="470" y="412" class="s" font-size="22"><tspan class="mi">ε</tspan> ∈</text>
+<g fill="#fff" stroke="#e08a3c" stroke-width="1.6"><rect x="506" y="390" width="30" height="28" rx="5"/><rect x="540" y="390" width="30" height="28" rx="5"/><rect x="574" y="390" width="30" height="28" rx="5"/><rect x="608" y="390" width="30" height="28" rx="5"/><rect x="642" y="390" width="30" height="28" rx="5"/><rect x="676" y="390" width="30" height="28" rx="5"/></g>
+<g class="s" text-anchor="middle"><text font-size="22" x="521" y="412">1</text><text font-size="22" x="555" y="412">2</text><text font-size="22" x="589" y="412">4</text><text font-size="22" x="623" y="412">8</text><text font-size="22" x="657" y="412">12</text><text font-size="22" x="691" y="412">16</text></g>
+<line x1="606" y1="418" x2="606" y2="452" stroke="#222" stroke-width="2.2"/><path d="M606,464 l-5.5,-12 h11 z" fill="#222"/>
+<circle cx="344" cy="446" r="15" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="344" y="453" class="n" font-size="22">3</text><text x="364" y="454" class="h" font-size="24">Query six targets</text>
+<use href="#robot" x="326" y="468" style="color:#f5b942"/>
+<use href="#robot" x="396" y="468" style="color:#f5b942"/>
+<use href="#robot" x="466" y="468" style="color:#f5b942"/>
+<use href="#robot" x="536" y="468" style="color:#f5b942"/>
+<use href="#robot" x="606" y="468" style="color:#8cc56b"/>
+<use href="#robot" x="676" y="468" style="color:#b49be0"/>
+<text x="539" y="552" text-anchor="middle" class="s" font-size="22">EVA ×4 · CLIP · QwenViT</text>
+<line x1="322" y1="498" x2="312" y2="498" stroke="#222" stroke-width="2"/><path d="M302,498 l12,-5.5 v11 z" fill="#222"/>
+<rect x="46" y="440" width="254" height="100" rx="12" fill="#fff" stroke="#4f81bd" stroke-width="1.8"/>
+<text x="60" y="470" class="s" font-size="22">Q: Is there a road?</text>
+<text x="60" y="498" class="s" font-size="22">clean: Yes</text>
+<text x="60" y="526" class="s" font-size="22">attacked: <tspan style="fill:#d03b3b;font-weight:bold">No</tspan> (flip)</text>
+<circle cx="60" cy="590" r="15" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="60" y="597" class="n" font-size="22">4</text><text x="80" y="598" class="h" font-size="24">Image-level flip rate on clean-correct evaluation questions</text>
+<text x="56" y="652" class="eq" font-size="24"><tspan class="mi">y</tspan><tspan dy="6" class="sub mi">p</tspan><tspan dy="-6">(</tspan><tspan class="mi">x</tspan>) = |{<tspan class="mi">q</tspan> ∈ <tspan class="mi">C</tspan><tspan dy="6" class="sub mi">t</tspan><tspan dy="-6">(</tspan><tspan class="mi">x</tspan>) : <tspan class="mi">â</tspan><tspan dy="6" class="sub mi">t</tspan><tspan dy="-6">(</tspan><tspan class="mi">x̃</tspan>, <tspan class="mi">q</tspan>) flips}| / |<tspan class="mi">C</tspan><tspan dy="6" class="sub mi">t</tspan><tspan dy="-6">(</tspan><tspan class="mi">x</tspan>)|</text>
+<text x="660" y="628" text-anchor="middle" class="s" font-size="22">C flip grid: pairs × <tspan class="mi">ε</tspan></text>
+<rect x="586" y="638" width="160" height="36" fill="url(#flip)" stroke="#888" stroke-width="1"/>
+<line x1="666" y1="674" x2="666" y2="700" stroke="#222" stroke-width="2.2"/><path d="M666,712 l-5.5,-12 h11 z" fill="#222"/>
+<!-- Step 1, panel B -->
+<rect x="30" y="716" width="744" height="524" fill="#fbe3d3"/>
+<text x="46" y="752" class="pt" font-size="27">Selections on calibration images only, then freeze</text>
+<circle cx="60" cy="790" r="15" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="60" y="797" class="n" font-size="22">5</text><text x="80" y="798" class="h" font-size="24">Scores and baselines</text>
+<g class="s" text-anchor="middle"><text font-size="22" x="100" y="832">F1</text><text font-size="22" x="160" y="832">F3</text><text font-size="22" x="220" y="832">F4</text><text font-size="22" x="306" y="832">six baselines</text></g>
+<rect x="70" y="842" width="290" height="130" fill="url(#heat)" stroke="#666" stroke-width="1.2"/>
+<path d="M130,842 V972 M190,842 V972 M250,842 V972" stroke="#fbe3d3" stroke-width="4"/>
+<text transform="translate(58,907) rotate(-90)" text-anchor="middle" class="s" font-size="22">images</text>
+<text x="46" y="1000" class="s" font-size="22">clean image and random</text>
+<text x="46" y="1026" class="s" font-size="22">control only; never an</text>
+<text x="46" y="1052" class="s" font-size="22">attacked image or outcome</text>
+<circle cx="414" cy="790" r="15" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="414" y="797" class="n" font-size="22">6</text><text x="434" y="798" class="h" font-size="24">Select per pair</text>
+<text x="560" y="832" text-anchor="middle" class="s" font-size="22">|<tspan class="mi">ρ</tspan><tspan dy="5" class="sub">S</tspan><tspan dy="-5">(·, </tspan><tspan class="mi">y</tspan><tspan dy="5" class="sub mi">p</tspan><tspan dy="-5">)| on C</tspan></text>
+<line x1="420" y1="950" x2="700" y2="950" stroke="#444" stroke-width="2"/><line x1="420" y1="950" x2="420" y2="846" stroke="#444" stroke-width="2"/>
+<g fill="#8fb3e3" stroke="#2f5d8a" stroke-width="1.2"><rect x="432" y="916" width="22" height="34"/><rect x="462" y="900" width="22" height="50"/><rect x="492" y="926" width="22" height="24"/><rect x="552" y="910" width="22" height="40"/><rect x="582" y="930" width="22" height="20"/><rect x="612" y="894" width="22" height="56"/><rect x="642" y="920" width="22" height="30"/><rect x="672" y="906" width="22" height="44"/></g>
+<rect x="522" y="862" width="22" height="88" fill="#f5b942" stroke="#b07a10" stroke-width="1.4"/>
+<text x="533" y="856" text-anchor="middle" class="s" style="fill:#b07a10" font-size="22">max</text>
+<text x="400" y="982" class="s" font-size="22"><tspan class="mi">b</tspan>*<tspan dy="5" class="sub mi">p</tspan><tspan dy="-5">, </tspan><tspan class="mi">f</tspan>*<tspan dy="5" class="sub mi">p</tspan><tspan dy="-5"> = argmax |</tspan><tspan class="mi">ρ</tspan><tspan dy="5" class="sub">S</tspan><tspan dy="-5">| per family</tspan></text>
+<text x="400" y="1008" class="s" font-size="22"><tspan class="mi">ε</tspan>*: smallest <tspan class="mi">ε</tspan> with ≥ 75% of pairs</text>
+<text x="400" y="1034" class="s" font-size="22">at mean flip ≥ 0.10 (else the floor)</text>
+<rect x="46" y="1070" width="370" height="160" rx="8" fill="#fff" stroke="#e2b9a0" stroke-width="1.4"/>
+<text x="58" y="1096" class="s" font-size="22"><tspan font-weight="bold">Safeguards:</tspan> datasets are read-only</text>
+<text x="58" y="1120" class="s" font-size="22">and hashed before and after every</text>
+<text x="58" y="1145" class="s" font-size="22">phase; smoke and synthetic runs map</text>
+<text x="58" y="1170" class="s" font-size="22">evaluation sets to calibration</text>
+<text x="58" y="1194" class="s" font-size="22">images; target health and the budget</text>
+<text x="58" y="1218" class="s" font-size="22">rule use flip rates only</text>
+<line x1="480" y1="1046" x2="480" y2="1088" stroke="#222" stroke-width="2.2"/><path d="M480,1100 l-5.5,-12 h11 z" fill="#222"/>
+<use href="#doc" x="446" y="1102" transform="translate(446,1102) scale(1.9) translate(-446,-1102)"/>
+<use href="#lock" x="482" y="1150" transform="translate(482,1150) scale(1.5) translate(-482,-1150)"/>
+<circle cx="556" cy="1092" r="15" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="556" y="1099" class="n" font-size="22">7</text><text x="576" y="1100" class="h" font-size="24">Freeze</text>
+<text x="548" y="1134" class="s" font-size="22">write-once file:</text>
+<text x="548" y="1160" class="s" font-size="22"><tspan class="mi">ε</tspan>*, <tspan class="mi">b</tspan>*<tspan dy="5" class="sub mi">p</tspan><tspan dy="-5">, </tspan><tspan class="mi">f</tspan>*<tspan dy="5" class="sub mi">p</tspan><tspan dy="-5">, health</tspan></text>
+<text x="548" y="1186" class="s" font-size="22">SHA-256 → decision log</text>
+<!-- Step 2, panel C -->
+<rect x="826" y="86" width="744" height="504" fill="#e6f2dc"/>
+<circle cx="846" cy="116" r="16" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="846" y="123" class="n" font-size="22">8</text><text x="868" y="126" class="pt" font-size="27">Hash gate and screening run</text>
+<use href="#doc" x="846" y="168" transform="translate(846,168) scale(1.4) translate(-846,-168)"/>
+<use href="#lock" x="870" y="198"/>
+<text x="872" y="270" text-anchor="middle" class="s" font-size="22">frozen file</text>
+<line x1="904" y1="210" x2="926" y2="210" stroke="#222" stroke-width="2.2"/><path d="M938,210 l-12,-5.5 v11 z" fill="#222"/>
+<path d="M1010,160 L1080,210 L1010,260 L940,210 z" fill="#e1d5e7" stroke="#9673a6" stroke-width="2.2"/>
+<text x="1010" y="206" text-anchor="middle" class="s" font-size="22">hash</text><text x="1010" y="230" text-anchor="middle" class="s" font-size="22">recorded?</text>
+<path d="M1046,184 C1064,160 1072,156 1092,156" fill="none" stroke="#222" stroke-width="2.2"/><path d="M1104,156 l-12,-5.5 v11 z" fill="#222"/>
+<path d="M1046,236 C1064,260 1072,266 1092,266" fill="none" stroke="#222" stroke-width="2.2"/><path d="M1104,266 l-12,-5.5 v11 z" fill="#222"/>
+<text x="1062" y="148" class="s" font-size="22">no</text><text x="1052" y="294" class="s" font-size="22">yes</text>
+<rect x="1106" y="136" width="150" height="40" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.8"/>
+<text x="1181" y="163" text-anchor="middle" class="t" font-size="23">refuse to run</text>
+<rect x="1106" y="246" width="150" height="40" rx="6" fill="#d5e8c4" stroke="#5d9b3a" stroke-width="1.8"/>
+<text x="1181" y="273" text-anchor="middle" class="t" font-size="23">run E phase</text>
+<text x="846" y="344" class="s" font-size="22">no evaluation image</text>
+<text x="846" y="370" class="s" font-size="22">is attacked before</text>
+<text x="846" y="396" class="s" font-size="22">the gate opens</text>
+<line x1="1181" y1="286" x2="1181" y2="298" stroke="#222" stroke-width="2.2"/><path d="M1181,310 l-5.5,-12 h11 z" fill="#222"/>
+<rect x="1104" y="310" width="456" height="264" rx="12" fill="#fff" stroke="#9cc48a" stroke-width="1.6"/>
+<text x="1332" y="342" text-anchor="middle" class="hb" font-size="23" style="font-size:23px">same pipeline, frozen choices</text>
+<g fill="#f4f8ef" stroke="#9cc48a" stroke-width="1.4"><rect x="1122" y="356" width="420" height="40" rx="6"/><rect x="1122" y="410" width="420" height="40" rx="6"/><rect x="1122" y="464" width="420" height="40" rx="6"/><rect x="1122" y="518" width="420" height="40" rx="6"/></g>
+<text x="1136" y="383" class="s" font-size="22">E images: EarthVQA 1069, RSVQA-LR 654</text>
+<text x="1136" y="437" class="s" font-size="22">attacks at <tspan class="mi">ε</tspan>* and 4/255, seed 1 retest</text>
+<text x="1136" y="491" class="s" font-size="22">target queries with greedy decoding</text>
+<text x="1136" y="545" class="s" font-size="22">TFS scores with the frozen variants</text>
+<path d="M1332,396 V406 M1332,450 V460" stroke="#222" stroke-width="2"/><path d="M1332,518 l-5.5,-12 h11 z" fill="#222"/>
+<line x1="1332" y1="504" x2="1332" y2="508" stroke="#222" stroke-width="2"/>
+<line x1="1332" y1="574" x2="1332" y2="594" stroke="#222" stroke-width="2.4"/><path d="M1332,606 l-5.5,-12 h11 z" fill="#222"/>
+<!-- Step 2, panel D -->
+<rect x="826" y="604" width="744" height="358" fill="#dcf1f3"/>
+<circle cx="846" cy="634" r="16" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="846" y="641" class="n" font-size="22">9</text><text x="868" y="644" class="pt" font-size="27">N1: TFS and rival vs. the best trivial baseline</text>
+<text x="846" y="690" class="eq" font-size="24"><tspan class="mi">g</tspan><tspan dy="6" class="sub mi">f,p</tspan><tspan dy="-6"> = |</tspan><tspan class="mi">ρ</tspan><tspan dy="6" class="sub">S</tspan><tspan dy="-6">(</tspan><tspan class="mi">f</tspan>*<tspan dy="6" class="sub mi">p</tspan><tspan dy="-6">, </tspan><tspan class="mi">y</tspan><tspan dy="6" class="sub mi">p</tspan><tspan dy="-6">)| − |</tspan><tspan class="mi">ρ</tspan><tspan dy="6" class="sub">S</tspan><tspan dy="-6">(</tspan><tspan class="mi">b</tspan>*<tspan dy="6" class="sub mi">p</tspan><tspan dy="-6">, </tspan><tspan class="mi">y</tspan><tspan dy="6" class="sub mi">p</tspan><tspan dy="-6">)|</tspan></text>
+<g transform="translate(-220,158)">
+<line x1="1066" y1="690" x2="1384" y2="690" stroke="#444" stroke-width="2"/>
+<g fill="#9fbde6" stroke="#4f81bd" stroke-width="1"><rect x="1080" y="680" width="20" height="10"/><rect x="1102" y="670" width="20" height="20"/><rect x="1344" y="678" width="20" height="12"/><rect x="1322" y="666" width="20" height="24"/></g>
+<g fill="#f9c08f" stroke="#e08a3c" stroke-width="1"><rect x="1124" y="652" width="20" height="38"/><rect x="1146" y="630" width="20" height="60"/><rect x="1168" y="604" width="20" height="86"/><rect x="1190" y="588" width="20" height="102"/><rect x="1212" y="584" width="20" height="106"/><rect x="1234" y="596" width="20" height="94"/><rect x="1256" y="616" width="20" height="74"/><rect x="1278" y="636" width="20" height="54"/><rect x="1300" y="652" width="20" height="38"/></g>
+<path d="M1124,706 v10 H1320 v-10" fill="none" stroke="#c96a26" stroke-width="2"/>
+<text x="1124" y="742" text-anchor="middle" class="eq mi" font-size="24">L</text><text x="1320" y="742" text-anchor="middle" class="eq mi" font-size="24">U</text>
+<text x="1222" y="572" text-anchor="middle" class="s" font-size="22">bootstrap replicates <tspan class="mi">g</tspan>* (<tspan class="mi">B</tspan> = 2000)</text>
+<text x="1222" y="744" text-anchor="middle" class="s" font-size="22">95% interval</text>
+</g>
+<text x="1210" y="720" class="s mi" style="fill:#666" font-size="22">illustrative intervals</text>
+<line x1="1273" y1="730" x2="1273" y2="866" stroke="#555" stroke-width="2"/>
+<line x1="1315" y1="730" x2="1315" y2="866" stroke="#d03b3b" stroke-width="2.2" stroke-dasharray="7 4"/>
+<line x1="1206" y1="866" x2="1404" y2="866" stroke="#444" stroke-width="2"/>
+<g class="s" text-anchor="middle"><text font-size="22" x="1216" y="890">−0.15</text><text font-size="22" x="1273" y="890">0</text><text font-size="22" x="1396" y="890">0.3</text></g>
+<text x="1315" y="914" text-anchor="middle" class="s" style="fill:#d03b3b" font-size="22"><tspan class="mi">δ</tspan> = 0.10</text>
+<line x1="1223" y1="752" x2="1290" y2="752" stroke="#3f6fc0" stroke-width="4" stroke-linecap="round"/><circle cx="1254" cy="752" r="7" fill="#3f6fc0" stroke="#fff" stroke-width="1.5"/>
+<rect x="1414" y="735" width="146" height="34" rx="17" fill="#fff" stroke="#555" stroke-width="1.6"/><text x="1487" y="759" text-anchor="middle" class="s" font-size="22">no increment</text>
+<line x1="1300" y1="792" x2="1373" y2="792" stroke="#e08a3c" stroke-width="4" stroke-linecap="round"/><circle cx="1335" cy="792" r="7" fill="#e08a3c" stroke="#fff" stroke-width="1.5"/>
+<rect x="1414" y="775" width="146" height="34" rx="17" fill="#fff" stroke="#555" stroke-width="1.6"/><text x="1487" y="799" text-anchor="middle" class="s" font-size="22">superior</text>
+<line x1="1256" y1="832" x2="1340" y2="832" stroke="#888" stroke-width="4" stroke-linecap="round"/><circle cx="1295" cy="832" r="7" fill="#888" stroke="#fff" stroke-width="1.5"/>
+<rect x="1414" y="815" width="146" height="34" rx="17" fill="#fff" stroke="#555" stroke-width="1.6"/><text x="1487" y="839" text-anchor="middle" class="s" font-size="22">inconclusive</text>
+<text x="846" y="948" class="s" font-size="22"><tspan class="mi">U</tspan> &lt; <tspan class="mi">δ</tspan> → no increment;  <tspan class="mi">L</tspan> &gt; 0, Holm <tspan class="mi">p</tspan> &lt; 0.05 → superior</text>
+<line x1="1198" y1="962" x2="1198" y2="968" stroke="#222" stroke-width="2.4"/><path d="M1198,980 l-5.5,-12 h11 z" fill="#222"/>
+<!-- Step 2, panel E -->
+<rect x="826" y="976" width="744" height="264" fill="#eef0f8"/>
+<g fill="#fff" stroke="#b9c2de" stroke-width="1.6"><rect x="836" y="992" width="232" height="232" rx="10"/><rect x="1078" y="992" width="232" height="232" rx="10"/><rect x="1320" y="992" width="240" height="232" rx="10"/></g>
+<circle cx="862" cy="1024" r="15" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="862" y="1031" class="n" font-size="22">10</text><text x="882" y="1032" class="hb" font-size="23" style="font-size:23px">N2: feature drift</text>
+<text x="852" y="1068" class="s" font-size="22"><tspan class="mi">ρ</tspan><tspan dy="5" class="sub">S</tspan><tspan dy="-5">(target drift, </tspan><tspan class="mi">y</tspan><tspan dy="5" class="sub mi">p</tspan><tspan dy="-5">),</tspan></text>
+<text x="852" y="1094" class="s" font-size="22">A-enc targets</text>
+<rect x="912" y="1106" width="84" height="38" fill="#dfe8f7"/>
+<line x1="852" y1="1144" x2="1052" y2="1144" stroke="#444" stroke-width="2"/>
+<line x1="928" y1="1126" x2="984" y2="1126" stroke="#3f6fc0" stroke-width="4" stroke-linecap="round"/><circle cx="956" cy="1126" r="6" fill="#3f6fc0"/>
+<text x="952" y="1180" text-anchor="middle" class="s" font-size="22">inside (−0.2, 0.2)?</text>
+<circle cx="1104" cy="1024" r="15" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="1104" y="1031" class="n" font-size="22">11</text><text x="1124" y="1032" class="hb" font-size="23" style="font-size:23px">N3: reliability</text>
+<path d="M1096,1160 V1066 M1096,1160 H1176" stroke="#444" stroke-width="2"/>
+<g fill="#9fbde6" stroke="#2f5d8a" stroke-width="1"><circle cx="1110" cy="1146" r="5"/><circle cx="1122" cy="1134" r="5"/><circle cx="1136" cy="1122" r="5"/><circle cx="1146" cy="1104" r="5"/><circle cx="1158" cy="1110" r="5"/><circle cx="1168" cy="1086" r="5"/></g>
+<text x="1136" y="1190" text-anchor="middle" class="s" font-size="22">seed 0 vs 1</text>
+<text x="1186" y="1080" class="s" font-size="22">seed retest</text>
+<text x="1186" y="1106" class="s" font-size="22">split-half</text>
+<text x="1186" y="1132" class="s" font-size="22">flag if upper</text>
+<text x="1186" y="1158" class="s" font-size="22">bound &lt; 0.30</text>
+<circle cx="1344" cy="1024" r="15" fill="#fff" stroke="#222" stroke-width="1.8"/><text x="1344" y="1031" class="n" font-size="22">12</text><text x="1364" y="1032" class="hb" font-size="23" style="font-size:23px">D1: transfer matrix</text>
+<rect x="1334" y="1056" width="96" height="96" fill="url(#heat)" stroke="#666" stroke-width="1"/>
+<g fill="none" stroke="#e08a3c" stroke-width="2.6"><rect x="1334" y="1056" width="22" height="18"/><rect x="1356" y="1074" width="22" height="18"/><rect x="1378" y="1092" width="22" height="18"/></g>
+<text x="1442" y="1082" class="s" font-size="22">all source–</text>
+<text x="1442" y="1108" class="s" font-size="22">target pairs,</text>
+<text x="1442" y="1134" class="s" font-size="22">descriptive</text>
+<path d="M466,1196 V1214 H800 V202 H828" fill="none" stroke="#3f6fc0" stroke-width="2.6" stroke-dasharray="9 5"/><path d="M842,202 l-12,-5.5 v11 z" fill="#3f6fc0"/>
+<!-- legend -->
+<rect x="14" y="1268" width="1572" height="128" fill="#fff" stroke="#333" stroke-width="3" stroke-dasharray="11 6"/>
+<use href="#snow" x="56" y="1306"/><text x="80" y="1314" class="h" font-size="24">frozen weights</text>
+<use href="#robot" x="300" y="1278" style="color:#f5b942"/><text x="364" y="1314" class="h" font-size="24">EVA target</text>
+<use href="#robot" x="560" y="1278" style="color:#8cc56b"/><text x="624" y="1314" class="h" font-size="24">CLIP target</text>
+<use href="#robot" x="830" y="1278" style="color:#b49be0"/><text x="894" y="1314" class="h" font-size="24">QwenViT target</text>
+<use href="#lock" x="1140" y="1290"/><text x="1180" y="1314" class="h" font-size="24">hash</text>
+<rect x="42" y="1342" width="30" height="30" fill="#cdebe0" stroke="#1f9e78" stroke-width="1.8"/><text x="84" y="1365" class="h" font-size="24">calibration data</text>
+<rect x="300" y="1342" width="30" height="30" fill="#d6e0ee" stroke="#56708a" stroke-width="1.8"/><text x="342" y="1365" class="h" font-size="24">evaluation data</text>
+<line x1="560" y1="1357" x2="610" y2="1357" stroke="#d03b3b" stroke-width="2.6" stroke-dasharray="7 4"/><path d="M624,1357 l-12,-5.5 v11 z" fill="#d03b3b"/><text x="636" y="1365" class="h" font-size="24">gradient</text>
+<line x1="830" y1="1357" x2="880" y2="1357" stroke="#3f6fc0" stroke-width="2.6" stroke-dasharray="9 5"/><path d="M894,1357 l-12,-5.5 v11 z" fill="#3f6fc0"/><text x="906" y="1365" class="h" font-size="24">frozen choices</text>
+</svg>

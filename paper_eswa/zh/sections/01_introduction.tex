@@ -1,0 +1,71 @@
+% ============================================================================================================
+% 一、引言。数字来自 numbers.tex（scripts/rev/make_eswa.py）。
+% ============================================================================================================
+\section{引言}
+\label{sec:intro}
+
+大型视觉-语言模型（LVLM）能够回答关于图像的自然语言问题，正被集成到面向遥感影像的问答与决策支持系统中：
+RSVQA \citep{Lobry2020RSVQA,Lobry2021RSVQABEN} 和 EarthVQA \citep{Wang2024EarthVQA} 等基准对此进行了评测，
+GeoChat \citep{Hu2023GeoChat} 和 LHRS-Bot \citep{Muhtar2024LHRSBot,Li2024LHRSBotNova} 等助手也提供了此类功能。
+许多开源 LVLM 复用少数几个预训练视觉编码器：LLaVA-1.5 基于 CLIP ViT-L/14 \citep{Liu2024LLaVA15}；BLIP-2、
+InstructBLIP 与 MiniGPT-v2 共享 EVA ViT-g 编码器 \citep{Li2023BLIP2,Dai2023InstructBLIP,Chen2023MiniGPTv2}；
+Qwen2-VL 则使用其自有的视觉 Transformer \citep{Wang2024Qwen2VL}。由于范数有界的微小扰动即可改变深度网络的输出
+\citep{Szegedy2014Intriguing,Madry2018PGD}，攻击者可以在一个公开可得的模型上计算扰动，再将扰动后的图像提交给
+权重不可访问的部署模型。此类迁移已在 LVLM \citep{Zhao2023AttackVLM}、针对共享视觉编码器的攻击
+\citep{Mei2025VEAttack,Mei2026PAAttack,Zhang2026GDA} 以及遥感 LVLM \citep{Fu2026GeoThreat} 上得到证实。
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_introduction.pdf}
+  \caption{问题与方法。（a）在一个开源源模型上为每幅图像计算一个扰动，并将其输入一个隐藏的目标 LVLM；目标模型的
+  答案是否改变因图像而异，也因问题而异。（b）源端预测量对源模型或源--目标配对打分，因此防御者必须知道或猜测
+  攻击者所用的模型。（c）TFS 仅探测部署模型，使用其干净样本决策间隔和一个预期强度下的符号噪声探测，并以在校准
+  图像上冻结的设置按风险对问题-图像对排序。}
+  \label{fig:intro}
+\end{figure*}
+
+已发表的评估以图像和模型配对上的平均值来报告迁移（图~\ref{fig:intro}a）。需要决定哪些输入需要防护、二次意见或
+人工复核的系统运营者，则需要另一种量：哪些回答存在风险。现有关于样本级可迁移性的工作是从攻击者一侧回答这一问题的。
+用一组替代模型去攻击对抗样本，即可按可迁移性对样本排序 \citep{Levy2024Ranking}；在模型层面，可迁移性
+已被与源模型的属性以及源--目标相似性联系起来 \citep{Liang2021Uncovering,Klause2025NetworkSimilarity}。这些预测量
+需要源模型或受攻击的图像，而部署系统的防御者并不掌握这些；另有研究认为，某个给定样本能否迁移到特定的黑盒目标在
+实践中是不可预测的 \citep{Katzir2022Who}（图~\ref{fig:intro}b）。
+
+我们从防御者一侧出发。在一阶近似下，当目标模型在某个回答上的决策间隔相对于以下三者的乘积较小时，迁移来的扰动就会
+使该回答翻转：目标模型的局部敏感性、经目标模型的图像缩放后仍保留的扰动强度，以及扰动与目标模型敏感方向之间的对齐
+（第~\ref{subsec:motivation}~节）。其中只有对齐取决于源模型。如果决策间隔和敏感性能够解释风险中相当大的一部分，
+那么仅读取部署模型的筛查就能在不知道攻击者的情况下对回答排序。
+
+因此，我们提出目标脆弱性筛查（TFS）。它依据部署模型的两个分数，按迁移风险对部署 LVLM 的问题-图像对排序：一是其
+干净样本决策间隔，由一次带输出分数的查询得到；二是其在预期扰动预算下随机符号噪声中的翻转率，由黑盒查询得到
+（图~\ref{fig:intro}c）。扰动预算、分数变体和方向在校准图像上选定，并在任何被筛查图像受到攻击之前写入一个经哈希
+处理的一次性写入文件。我们在来自三个视觉编码器族的六个 LVLM 上评估 TFS：攻击为一种 VEAttack \citep{Mei2025VEAttack}
+风格的编码器级攻击和一种 Robust CLIP \citep{Schlarmann2024RobustCLIP} 风格的端到端攻击，数据为 EarthVQA 和地理上
+相互分离的 RSVQA-LR 图块，比较对象为源编码器雅可比矩阵的谱统计量和六个平凡基线中的最优者。如图~\ref{fig:introdata}
+所示，决策间隔分数和噪声探测分数分别在 $24$ 个跨编码器配对中的 \nSupThree{} 个和 \nSupFour{} 个上优于最优平凡
+基线，而源端预测量在任何配对上都没有做到；在留出模型族 InternVL2.5 上，决策间隔分数在 \nIvTestedThree{} 个配对中的
+\nIvSupThree{} 个上仍然优越。保留每个攻击扰动的取值分布和功率谱、但对其相位进行随机化的替代扰动，复现了跨编码器
+翻转的中位 \nSurShareMedian{}，而 TFS 分数跟踪的是这部分与结构无关的翻转，而非对抗超出量。超出量，以及随之而来的
+TFS 无法看到的那部分风险，在同一编码器族内、输入分辨率匹配时以及迁移增强攻击下增大。
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figures/fig_intro_data.pdf}
+  \caption{TFS 与源端谱预测量 F1 的比较。柱：预测量优于由校准集选定的最优平凡基线的配对所占比例，分别在 EarthVQA
+  （$24$ 个跨编码器配对，冻结检验，经 Holm 校正后优越）、地理上相互分离的 RSVQA-LR 图块（$12$ 个编码器级配对，
+  增益区间高于零）以及留出目标 InternVL2.5（$6$ 个配对，经 Holm 校正后优越）上统计。蓝色：F1（源模型雅可比谱）；
+  红色和浅红色：TFS 决策间隔分数 F3 和噪声探测分数 F4（本文方法）。计数标在柱的上方；数字来自表~\ref{tab:main}
+  和表~\ref{tab:internvl}。}
+  \label{fig:introdata}
+\end{figure}
+
+本文的贡献如下：
+\begin{itemize}
+  \item 我们提出 TFS，一种攻击前、与攻击者无关的筛查方法。它依据目标模型的干净样本决策间隔及其对预算匹配符号噪声
+  的响应，按迁移风险对部署 LVLM 的问题-图像对排序，其设置在筛查之前经过校准并以哈希冻结（算法~\ref{alg:tfs}）。
+  \item 我们在评估前冻结的比较中表明，TFS 在 $24$ 个跨编码器配对中约一半的配对上优于最优平凡基线，而源模型雅可比
+  谱预测量在任何配对上都没有做到；其决策间隔分数还能推广到留出模型族和地理上相互分离的影像。
+  \item 我们借助匹配替代扰动、方差分解和问题级划分解释 TFS 何时有效：它捕获的是目标模型与结构无关的脆弱性，这种
+  脆弱性在所测试的扰动预算下主导跨编码器迁移；它漏掉的是对抗对齐，后者在同一编码器族内、输入分辨率匹配时以及
+  迁移增强攻击下主导迁移。
+\end{itemize}

@@ -1,0 +1,263 @@
+% ============================================================================================================
+% 5. Results (ESWA version). Frozen results: results/S10, results/S4C (unchanged). Post hoc results: results/R1.
+% All numbers: numbers.tex and tables/*.tex (scripts/rev/make_eswa.py) or the frozen tables of the supplement.
+% ============================================================================================================
+\section{结果}
+\label{sec:results}
+
+第~\ref{sec:res:setup}~节报告校准情况与目标模型，第~\ref{sec:res:frozen}~节报告冻结的检验（RQ1），
+第~\ref{sec:res:controls}--\ref{sec:res:question}~节报告关于预测量捕捉了什么的事后分析（RQ2），
+第~\ref{sec:res:robust}~节报告稳健性检验（RQ3）。冻结的判定均按计算结果如实报告，包括那些与本研究旨在检验的
+否定性论断相矛盾的判定。
+
+\subsection{校准与目标模型}
+\label{sec:res:setup}
+
+全部六个目标模型都在校准集上通过了健康规则，因此主集合包含全部 $24$ 个跨编码器配对。平均校准翻转率至少为
+$0.10$ 的配对所占比例，在 $1/255$ 和 $2/255$ 下为 $0$，在 $4$、$8$、$12$ 和 $16/255$ 下依次增长到 $0.167$、
+$0.333$、$0.625$ 和 $0.708$（补充材料图~\ref{S-fig:calib}）；没有任何预算达到所要求的 $75\%$，因此
+$\epsilon^\ast=16/255$，即网格的兜底值。所以，所有检验都在所考虑的最大预算下进行，而在这一预算下扰动往往是
+可见的。
+
+表~\ref{tab:targets} 描述了评估集上的目标模型。有两个参考正确率与此相关：对每个问题都以多数答案（No）作答，
+可答对 \nMajorityRate{} 的问题；而一个按其观测到的“是”比例、与图像无关地回答“是”的模型，其正确率即
+“独立作答”一列中的数值。InstructBLIP 和 BLIP-2 OPT 均未超过多数类比例，且 BLIP-2 OPT 并不优于其自身的
+独立作答正确率（\nOptIndep{}）；因此，它在干净图像上回答正确的问题大多是碰巧答对的，并且其 $26.5\%$ 的图像上
+此类问题少于五个。两个目标模型均按冻结时的设定予以保留，下文的每项分析也都同时在去掉二者的情况下加以解读。
+
+\begin{table}[t]
+\centering
+\caption{评估集上的目标模型。准确率：在评估集是/否问题上汇总计算的干净样本准确率。
+独立作答：一个按该目标模型的“是”比例、与图像无关地回答“是”的应答者的准确率。有效：
+可解析回复所占比例。排除：干净图像上回答正确的问题少于五个的图像所占比例。}
+\label{tab:targets}
+\footnotesize
+\adjustbox{max width=\textwidth}{\input{tables/targets.tex}}
+\end{table}
+
+\subsection{候选预测量的冻结检验（RQ1）}
+\label{sec:res:frozen}
+
+图~\ref{fig:n1} 针对每个主配对和每个预测量族，给出了式~\eqref{eq:gain} 的增益及其 $95\%$ 区间和判定；
+具体数值列于补充材料表~\ref{S-tab:n1}。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/n1_forest.pdf}
+\caption{冻结检验 N1：$24$ 个跨编码器配对中，所选候选相对于在校准集上选出的基线的增益，以及 $95\%$ 图像级
+自助法区间。实线：$g=0$；虚线：非优越性界值 $\delta=0.10$。标记的形状和颜色表示经 Holm 校正后的冻结判定；
+阴影行是被 N3 标记为不可靠的配对。}
+\label{fig:n1}
+\end{figure*}
+
+\paragraph{源模型谱统计量（F1）} 没有任何配对为优越。在 \nUnflOne{} 个未被标记的配对中，\nUnflNoIncOne{} 个为
+无增益；在全部 $24$ 个配对中，\nNoIncOne{} 个为无增益、\nIncOne{} 个为不确定。因此在冻结的计数规则下，F1 未显示出
+可检测到的增益；但它达不到更严格的交并检验准则，该准则要求所有未被标记的配对都为无增益。在每个配对中
+$|\rho_S(f^\ast_p,y_p)|\le0.154$，并且在 $11$ 个配对中整个增益区间都低于零。偏相关 $\rho_S(f^\ast_p,y_p\mid b^\ast_p)$
+的绝对值至多为 $0.149$，并在 $3$ 个配对中排除零（秩 $R^2$ 增量的中位数：$0.001$）。表~\ref{tab:f1collin} 说明了
+谱统计量为何几乎没有额外贡献：它们与源模型梯度范数秩共线，而后者本身就是基线之一（$\rho_S$ 从 \nCollLoEva{} 到
+\nCollHiQwen{}）。对于 QwenViT 编码器，最大奇异值在 Frobenius 范数平方中所占份额的中位数为 \nQwenSigmaShare{}，
+因此其雅可比矩阵实际上是秩一的，三种变体度量的是同一个量；对于 EVA，条件数在 \nEvaCondInf{} 的图像上为无穷大。
+因此，这一否定性结果针对的是这些谱统计量；源模型梯度范数在 $6$ 个配对中是被选中的基线，源模型的随机噪声漂移
+在 $4$ 个配对中被选中。
+
+\begin{table}[t]
+\centering
+\caption{EarthVQA 评估图像上的源模型谱统计量（F1）：各变体与源模型梯度基线的秩相关、$\sigma_{\max}$ 与
+$\|J\|_F$ 之间的秩相关、最大奇异值在 Frobenius 范数平方中所占份额的中位数、有效秩的中位数，以及每幅图像
+精确计算 Gram 矩阵耗时的中位数。}
+\label{tab:f1collin}
+\footnotesize
+\adjustbox{max width=\textwidth}{\input{tables/f1collin.tex}}
+\end{table}
+
+\paragraph{目标模型决策间隔（F3）与噪声敏感性（F4）} F3 在 \nSupThree{} 个配对中为优越，F4 在 \nSupFour 个配对中
+为优越；在 \nUnflThree{} 个未被标记的配对中，分别只有 \nUnflNoIncThree{} 个和 \nUnflNoIncFour{} 个为无增益。
+因此，冻结的否定性论断\emph{未能成立}。这些计数夸大了独立发现的数量：F3 和 F4 只取决于目标模型和图像，因此
+优越配对分别只涉及 \nSupTargetsThree{} 个和 \nSupTargetsFour{} 个不同的目标模型。所选的决策间隔统计量与翻转率
+的相关为 $|\rho_S|$ 介于 $0.157$ 与 $0.370$ 之间，噪声翻转率与翻转率的相关为 $\rho_S$ 介于 $0.152$ 与 $0.471$
+之间。对两个族而言，给定基线后的偏相关在全部 $24$ 个配对中都排除零（绝对值分别最高达 $0.357$ 和 $0.461$）。
+该结果并不依赖于被标记的配对（仅看未被标记的配对，F3 仍有 $5$ 个优越配对，F4 仍有 $7$ 个），不依赖于两个接近
+随机水平的目标模型（去掉二者后，在其余 $16$ 个配对中 F3 有 $9$ 个、F4 有 $7$ 个为优越），也不依赖于碰巧答对的
+问题（在六个目标模型中至少有五个答对的问题上，$g$ 的下界对 F3 在 $15$ 个配对中、对 F4 在 $14$ 个配对中高于零）。
+以 $25$ 个连续图像编号为块进行重抽样，会改变 $72$ 个配对-预测量族组合中 $3$ 个的分类，而不改变任何族的判定。
+
+\paragraph{预测量的方向} 冻结的统计量比较的是相关系数的绝对值。若在校准集上固定每个候选和基线的方向，带符号的
+分析给出相同的图景（F1：\nSignedSupOne{} 个优越，\nSignedNoIncOne{} 个无增益；F3：\nSignedSupThree{} 个优越；
+F4：\nSignedSupFour{} 个优越；补充材料表~\ref{S-tab:signed}），并且在任何配对中，F3 和 F4 的相关符号在校准与评估
+之间都没有改变。所选基线则不那么稳定：其平均 $|\rho_S|$ 从校准图像（基线正是在这些图像上被选出的）上的
+\nAbsRhoBC{} 降至评估图像上的 \nAbsRhoBE{}，这是在六个候选中进行选择时预期会出现的赢家诅咒，并使冻结的比较
+偏向于候选预测量。
+
+\paragraph{N2、N3 与迁移矩阵} 目标模型自身编码器的漂移与其翻转率之间 $\rho_S$ 的区间，在 $12$ 个编码器级配对中
+有 $7$ 个位于 $(-0.20,0.20)$ 之内，因此按其冻结规则 N2 成立。尽管如此，漂移与翻转仍有关联：其相关在每个配对中
+均为正，且在 $12$ 个配对中有 $10$ 个的区间排除零（补充材料表~\ref{S-tab:n2n3}）。对于 N3，编码器级攻击的随机种子
+重测给出的 $\rho_S$ 介于 $0.542$ 与 $0.708$ 之间，因此没有编码器级配对被标记；而跨问题的分半信度较低（编码器级
+配对为 $0.010$--$0.399$，端到端配对为 $0.047$--$0.361$）；$12$ 个端到端配对中有 $9$ 个被标记（总计 $24$ 个中有
+$9$ 个，低于 $50\%$ 的阈值）。迁移矩阵（图~\ref{fig:d1}）显示，跨编码器翻转率在编码器级攻击下为 $0.060$ 至
+$0.285$，在端到端攻击下为 $0.062$ 至 $0.225$。除 MiniGPT-v2 外，每个目标模型的同编码器迁移都更大，在编码器级
+攻击下高出 $+0.116$（Qwen2-VL）至 $+0.396$（InstructBLIP）。MiniGPT-v2 与 BLIP-2 编码器共享 $474$ 个 EVA 张量
+中的 $472$ 个，但以 $448^2$ 而非 $224^2$ 像素读取图像，且它从 EVA 源模型受到的翻转少于从跨编码器源模型受到的
+翻转（$-0.029$，$[-0.035,-0.024]$）。在 $4/255$ 下，同编码器翻转率几乎与 $16/255$ 下一样大，而跨编码器翻转率
+则小 $1.8$ 至 $3.7$ 倍。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/d1_heatmap.pdf}
+\caption{EarthVQA 评估集上每种源模型-目标模型组合在 $16/255$ 和 $4/255$ 下的平均图像级翻转率（按各目标模型
+分别计算分母）。带边框的单元格：源模型与目标模型共享同一视觉编码器；对于端到端攻击，这包括源 LVLM 本身，它在
+设计问题上受到攻击，并在与之不相交的问题上接受评估。所有图像级自助法区间的半宽都小于 $0.02$。}
+\label{fig:d1}
+\end{figure*}
+
+\subsection{预测量捕捉了什么：匹配对照（RQ2）}
+\label{sec:res:controls}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/controls.pdf}
+\caption{匹配对照（事后分析；EarthVQA 前 $600$ 幅评估图像，端到端攻击为前 $300$ 幅）。(a) 对 $1024^2$ 图像进行
+抗混叠双三次缩放后到达模型输入端的扰动的 RMS，分别对应编码器级攻击（实线）、其匹配替代扰动（点线）和随机符号
+对照。(b) 每个跨编码器配对在攻击及其匹配替代扰动下的平均翻转率（颜色：源模型族；圆形：编码器级；三角形：
+端到端）；对角线表示没有对抗超出量。(c) 三随机种子噪声敏感性 F4 与替代扰动翻转率之间、以及与攻击相对其替代
+扰动的超出量之间的秩相关。}
+\label{fig:controls}
+\end{figure*}
+
+\paragraph{有效强度} 预算是在原始分辨率下定义的，但每个目标模型都会先对 $1024^2$ 的 EarthVQA 图像进行下采样。
+图~\ref{fig:controls}a 和表~\ref{tab:effrms} 表明，这一步去除了随机符号对照的大部分：其 RMS 从 $16$ 个灰度级降至
+$448^2$ 下的 \nRmsRandFourFourEight{} 和 $224^2$ 下的 \nRmsRandTwoTwoFour{}，因此其能量只有
+\nEnergyRandTwoTwoFour{} 能到达 $224^2$ 的编码器。攻击扰动更平滑，在 $224^2$ 下保留了其能量的
+\nEnergyTwoTwoFourQwen--\nEnergyTwoTwoFourEva{}，因此在相同的 $\ell_\infty$ 预算下，随机对照在模型输入端是比
+攻击弱得多的扰动。替代扰动如设计所预期，在每个分辨率下都保持了攻击的有效强度。在 QwenViT（其输入为 $448^2$）上
+生成的扰动在 $224^2$ 下保留的能量最少（RMS 为 \nRmsTwoTwoFourQwen{}，而 EVA 为 \nRmsTwoTwoFourEva{}），这与
+图~\ref{fig:d1} 中从 QwenViT 到四个 $224^2$ EVA 目标模型的迁移较弱相吻合。
+
+\begin{table}[t]
+\centering
+\caption{扰动在原始分辨率下以及经抗混叠双三次缩放至各目标模型输入边长后的平均 RMS（8 位灰度级）（$16/255$；
+EarthVQA：前 $600$ 幅评估图像；RSVQA-LR：全部 $654$ 个评估图块）。按构造，随机符号对照在原始分辨率下的 RMS
+为 $16$。}
+\label{tab:effrms}
+\footnotesize
+\adjustbox{max width=\textwidth}{\input{tables/effrms.tex}}
+\end{table}
+
+\paragraph{攻击与替代扰动} 替代扰动保留了每个扰动的强度和频谱，但不保留其与图像的空间对齐；它们翻转了跨编码器
+攻击所翻转答案中的很大一部分（图~\ref{fig:controls}b 和表~\ref{tab:pairs}）：在 \nControlPairs{} 个跨编码器
+配对上，比值 $y_{\mathrm{sur}}/y$ 的范围为 \nSurShareLo{} 至 \nSurShareHi{}，中位数为 \nSurShareMedian{}。对抗超出量
+$y-y_{\mathrm{sur}}$ 的范围为 \nExSurLo{} 至 \nExSurHi{}；对于 QwenViT 族的扰动作用于输入为 $224^2$ 和 $336^2$ 的
+目标模型时，它最小（\nExSurQwenLo{} 至 \nExSurQwenHi{}），在与 Qwen2-VL 一样读取 $448^2$ 像素的 MiniGPT-v2 上
+更大（\nExSurQwenMiniLo{} 至 \nExSurQwenMiniHi{}），而在 CLIP$\to$Qwen2-VL 上最大。对于同编码器配对，情形则相反：
+超出量为 \nSameExSurLo{} 至 \nSameExSurHi{}，并且攻击与替代扰动的图像级翻转率几乎不相关
+（$|\rho_S|\le$\,\nSameRhoYSurMax{}），而在跨编码器情形下二者相关（$\rho_S$ 从 \nRhoYSurLo{} 到 \nRhoYSurHi{}）。
+例外又是 MiniGPT-v2：尽管它与源模型共享 EVA 权重，其同编码器配对的表现却与跨编码器配对类似，超出量仅为
+\nMiniSameExLo--\nMiniSameExHi{}，$\rho_S(y,y_{\mathrm{sur}})$ 为 \nMiniSameRhoLo--\nMiniSameRhoHi{}。当源模型与
+目标模型以相同方式处理图像时，迁移由对抗结构驱动；否则，迁移中很大一部分是同等强度的无结构扰动同样能造成的。
+
+\paragraph{预测量追踪的是哪一部分} 在三个随机种子上取平均后，F4 与替代扰动翻转率相关（$\rho_S$ 从
+\nFfourSurLo{} 到 \nFfourSurHi{}），但与对抗超出量并不正相关（$\rho_S$ 从 \nFfourExLo{} 到 \nFfourExHi{}；在
+\nControlPairs{} 个配对中，区间在 \nFfourExPos{} 个配对中高于零、在 \nFfourExNeg{} 个配对中低于零，即如果说有
+什么差别的话，在本就对噪声脆弱的图像上超出量反而更小），决策间隔统计量 F3 同样与超出量无关（\nFthreeExLo{} 至
+\nFthreeExHi{}；图~\ref{fig:controls}c）。用式~\eqref{eq:firstorder} 的术语来说，这些预测量度量的是目标模型的
+决策间隔和敏感性——这是攻击与其替代扰动所共有的——而不是源模型特有的对齐。单次随机探测本身的噪声就很大：其在
+不同随机种子之间的图像级相关为 \nRandSeedRhoLo--\nRandSeedRhoHi{}，并且 \nZeroOneLo--\nZeroOneHi{} 的图像完全
+没有噪声翻转，因此三随机种子平均使 $\rho_S(\mathrm{F4},y)$ 提高的中位数为 \nFfourThreeGainMedian{}。
+
+\begin{table*}[t]
+\centering
+\caption{EarthVQA 前 $600$ 幅评估图像上的跨编码器配对（端到端配对：前 $300$ 幅；事后分析）：攻击、其匹配替代
+扰动和随机对照下的平均翻转率；F4 与 $y$ 在相同问题上计算时、以及在干净图像上回答正确的问题的不相交两半上计算时
+的秩相关（全部评估图像）；以及三随机种子 F4 和所选 F3 统计量与替代扰动翻转率和对抗超出量的秩相关。}
+\label{tab:pairs}
+\footnotesize
+\adjustbox{max width=\textwidth}{\input{tables/pairs_main.tex}}
+\end{table*}
+
+\subsection{预测量捕捉了什么：分解与问题层面（RQ2）}
+\label{sec:res:question}
+
+\paragraph{共享方差与源特定方差} 表~\ref{tab:decomp} 和图~\ref{fig:decomp}a 对每个目标模型的各跨编码器源模型的
+图像级翻转率进行了分解。图像分量为所有源模型所共享，解释了 \nShareImgLo--\nShareImgHi{} 的方差；随机种子噪声
+解释了 \nShareSeedLo--\nShareSeedHi{}；源特定分量——唯一可能反映某个特定源模型与目标模型之间对齐的部分——解释了
+\nShareSrcLo--\nShareSrcHi{}。相应地，两个不同族源模型的翻转率之间的平均 $\rho_S$ 为 \nCorrDiff{}，同一源模型族的
+两个攻击族之间为 \nCorrSame{}，同一攻击的两个随机种子之间为 \nCorrSeed{}。因此，结果中可复现的部分大多为各源模型
+所共享，而源特定部分相比限制任何预测量上限的随机种子噪声而言很小。
+
+\begin{table*}[t]
+\centering
+\caption{每个目标模型各跨编码器条件下图像级翻转率的分解（事后分析；EarthVQA 评估集）。左：条件之间的平均秩
+相关。右：由图像（为所有源模型所共享）、由扣除随机种子噪声后的源模型与图像的交互项以及由随机种子噪声所
+解释的方差占比。}
+\label{tab:decomp}
+\footnotesize
+\adjustbox{max width=\textwidth}{\input{tables/decomposition.tex}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/decomposition.pdf}
+\caption{(a) 各跨编码器条件下图像级翻转率的方差占比。(b) 当噪声翻转率（F4）与攻击翻转率都在每幅图像干净图像上
+回答正确的问题的同一随机半数上计算时，以及当 F4 在另一半上计算时，二者之间的秩相关（$30$ 次对半划分的均值，
+$95\%$ 图像级自助法区间）。}
+\label{fig:decomp}
+\end{figure*}
+
+\paragraph{相同问题与其他问题} 共享分量并不是图像整体的属性。图~\ref{fig:decomp}b 在每幅图像干净图像上回答
+正确的问题的随机两半上计算 F4 和攻击翻转率。在同一半上，F4 预测翻转的平均 $\rho_S$ 为 \nFfourSameMean{}
+（\nFfourSameLo--\nFfourSameHi{}）；在另一半上，平均为 \nFfourCrossMean{}（\nFfourCrossLo{} 至 \nFfourCrossHi{}，
+去掉 BLIP-2 OPT 后至多为 \nFfourCrossHiNoOPT{}）。决策间隔的表现与此相同（平均 $|\rho_S|$ 在同一半上为
+\nFthreeSameMean{}，在另一半上为 \nFthreeCrossMean{}）。攻击自身在一半问题上的翻转率只能微弱地预测另一半
+（$\rho_S$ 从 \nYySplitLo{} 到 \nYySplitHi{}），这与 N3 的低分半信度一致。在单个问题-图像对的层面上，在随机对照下
+翻转的问题在攻击下翻转的概率为 \nPFlipRandLo--\nPFlipRandHi{}，而其他问题为 \nPFlipNoRandLo--\nPFlipNoRandHi{}；
+负的干净样本决策间隔对翻转问题排序的 AUROC 为 \nAucMarginLo--\nAucMarginHi{}；攻击翻转的图像内相关仅为
+\nIccLo--\nIccHi{}。因此，在这一预算下，迁移风险是问题-图像对的属性：一个脆弱的答案对迁移攻击、对其替代扰动以及
+对噪声都是脆弱的，而关于同一幅图像的其他答案则不然。
+
+\paragraph{答案构成} 翻转在答案上并不对称。在 $24$ 个配对中有 \nYesNoDominant{} 个，Yes$\to$No 翻转比
+No$\to$Yes 翻转更频繁（翻转率分别为 \nDirYesNoLo--\nDirYesNoHi{} 和 \nDirNoYesLo--\nDirNoYesHi{}），例外集中在
+端到端源模型下的 Qwen2-VL 和 InstructBLIP。因此，一幅图像干净图像上回答正确的问题中 Yes 问题所占的比例——一个
+任何冻结基线都未包含的构成统计量——与翻转率相关，且相关符号随目标模型而异（在跨编码器配对上 $|\rho_S|$ 最高达
+\nYesShareAbsMax{}，在同编码器配对上最高达 \nSameYesHi{}）。它是 F3 和 F4 所度量的目标侧脆弱性之一。即使与该
+统计量和在评估图像上表现最好的基线二者中较好的那个相比，在 $24$ 个配对中，增益的点估计对 F3 仍有
+\nPosVsBestOrYesThree{} 个、对 F4 仍有 \nPosVsBestOrYesFour{} 个为正。
+
+\paragraph{攻击后信号与第三模型信号} 只有在攻击之后才能获得的信号同样无法识别源特定部分。源模型自身 token 在其
+扰动下的漂移与目标模型翻转之间的相关为 $\rho_S$ 从 \nSrcDriftLo{} 到 \nSrcDriftHi{}，源 LVLM 在其自身扰动上的
+翻转率与之的相关为 \nSrcLvlmLo{} 到 \nSrcLvlmHi{}。来自剩余模型族的第三个 LVLM 的翻转率——即
+\citet{Levy2024Ranking} 意义下规模为一的替代模型集成——的相关为 \nThirdLo{} 到 \nThirdHi{}，且给定 F4 后的
+偏相关仍有 \nThirdPartialLo{} 到 \nThirdPartialHi{}（中位数 \nThirdPartialMedian{}；补充材料表~\ref{S-tab:post}）。
+
+\subsection{稳健性（RQ3）}
+\label{sec:res:robust}
+
+% ---- Stage B: end-to-end retest and design-question control (filled from results/R1/stages.json, section B)
+\input{sections/05b_robust_new.tex}
+
+\paragraph{RSVQA-LR} 在 $654$ 个地理上相互分离的 RSVQA-LR 评估图块上（次要分析，未做多重比较校正；
+补充材料图~\ref{S-fig:rsvqa}），没有任何 F1 区间的下界为正（$7$ 个配对为无增益，$5$ 个为不确定），而 F4 在全部
+$12$ 个编码器级配对中、F3 在 $8$ 个配对中的下界高于零。评估图块构成 \nRsComp{} 个地理连通分量；最大的分量包含
+\nRsLargest{} 个图块（占全部图块的 \nRsLargestShare{}），去掉该分量会改变 $36$ 个配对-预测量族组合中
+\nRsChanged{} 个基于区间的分类。$256^2$ 的图块在缩放中损失的扰动能量少于 EarthVQA 图像（表~\ref{tab:effrms}），
+且替代扰动再次重现了跨编码器翻转中的很大一部分（补充材料表~\ref{S-tab:rsvqactl}）。
+
+\paragraph{图像内容、精度与遥感助手} 土地覆盖与结果之间只有微弱关联：在主配对上，翻转率与水体和裸地比例的平均
+$\rho_S$ 分别为 \nLcWater{} 和 \nLcBarren{}，其余类别的绝对值均低于 $0.07$（补充材料表~\ref{S-tab:landcover}）。
+按问题类型看，基础判断类问题的 Yes 答案最常翻转（\nQtBasicYes{}，而 No 答案为 \nQtBasicNo{}）。部署模型的精度
+有影响：fp16 与 NF4 精度的 LLaVA 在 $94.4\%$ 的干净答案上一致，其翻转率的相关为 $\rho_S=0.74$--$0.87$；而 NF4
+精度的 BLIP-2 OPT 与其 fp16 版本仅在 $54.0\%$ 的干净答案上一致（补充材料图~\ref{S-fig:precision}），因此针对某个
+目标模型的结果适用于其部署时所用的精度。遥感助手 GeoChat \citep{Hu2023GeoChat} 是在冻结评估之后作为探索性
+目标模型加入的，它对 $86\%$ 的问题回答 yes，低于多数类比例；它的四个跨编码器配对重复了 F1 与 F3、F4 相对比
+的模式（补充材料第~\ref{S-sec:geochat}~节）。
+
+\subsection{成本与实际应用}
+\label{sec:res:cost}
+
+精确 Gram 矩阵的计算在两个阶段共耗时 $123$ GPU 小时。每幅 EarthVQA 图像的耗时中位数为 \nGramSecClip{}\,s
+（CLIP）、\nGramSecEva{}\,s（EVA）和 \nGramSecQwen{}\,s（QwenViT）；在全部 $1991$ 幅图像（包括较小的 RSVQA-LR
+图块）上为 $28$、$40$ 和 $133$\,s，在表~\ref{tab:estcheck} 的预实验图像上为 $204$\,s。一次攻击每幅图像耗时
+$1.2$--$24$\,s。F4 的成本是每幅图像、每个噪声随机种子对目标模型进行一次批量查询，F3 的成本是一次前向传播。
+对防御方而言，其实际意义在于：在预期攻击强度下对部署模型进行噪声探测或替代扰动探测，可以在不了解攻击方模型的
+情况下，识别出在迁移攻击下最可能改变的问题-图像对；探测应匹配模型输入端的有效强度（表~\ref{tab:effrms}），
+而不是名义上的 $\ell_\infty$ 预算。它无法识别对齐良好的源模型所额外造成的翻转，而在我们的数据中，这类翻转在
+同一编码器族内最大。

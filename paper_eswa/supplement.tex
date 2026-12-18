@@ -1,0 +1,403 @@
+% ============================================================================================================
+% Supplementary material of the ESWA manuscript (anonymized). Build: pdflatex supplement (twice).
+% Frozen tables: copied from paper_pr/tables (scripts/make_tables.py, scripts/secondary.py, scripts/exploratory_rev1.py).
+% Post hoc tables: scripts/rev/make_eswa.py.
+% ============================================================================================================
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,graphicx,adjustbox,url}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xr}
+\externaldocument[M-]{main}
+\usepackage{mathptmx}
+\usepackage[authoryear,round]{natbib}
+\input{numbers.tex}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\setlength{\emergencystretch}{3em}
+\title{Supplementary material for ``Target fragility or source-specific transfer? Predicting answer flips of
+vision-language models under transferred adversarial perturbations on remote sensing imagery''}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent This supplement contains the execution record of the frozen evaluation (Section~\ref{sec:exec}), the
+numerical tables behind the result figures of the main text and the per-pair tables of the frozen tests
+(Sections~\ref{sec:calib}--\ref{sec:precision}), the exploratory GeoChat target (Section~\ref{sec:geochat}), the
+per-pair tables of the post hoc analyses (Section~\ref{sec:posthoc}) and the secondary tasks (Section~\ref{sec:tasks}).
+Sections~\ref{sec:geochat} and~\ref{sec:posthoc} were defined after the frozen evaluation.
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Execution record, deviations and incidents}
+\label{sec:exec}
+
+The calibration selections ($300$ EarthVQA images, $118$ RSVQA-LR tiles) were frozen with SHA-256
+\texttt{016fff94\dots203ab0} before any evaluation image was attacked. The evaluation phase produced $34{,}924$ attacked
+images, $244{,}738$ target query rows, $12{,}846$ margin rows, $53{,}883$ feature rows, $5{,}973$ Gram rows (calibration
+and evaluation) and $400$ coupling rows. A validator found no missing row and no attacked file above its budget, and the
+read-only datasets matched their hashes after the run. Every attacked file satisfies
+$\|255(\tilde x-x_{01})\|_\infty\le\epsilon$; at $16/255$ the median $\ell_2$ norm of the attack perturbations is
+$71.6$--$72.2$, about $65\%$ of that of the random sign control ($111.2$).
+
+The run departed from the frozen protocol in three respects. The protocol contained a compute cap of $250$ GPU hours and, if the measured rates exceeded
+it, a reduction of the end-to-end attack and of the F1 Gram matrices to the first $600$ evaluation images. The smoke-run
+rates triggered this rule; after the implementation was accelerated (batched questions; patch embeddings rewritten as
+matrix products with TF32 disabled), the unreduced evaluation fitted the cap, and on 17 October 2026 the reduction was
+withdrawn, after the calibration freeze and before any evaluation-phase data existed. This only adds images (power of a
+no-increment verdict at a true gain of zero $0.67$ instead of $0.44$). Two secondary analyses were not carried out as
+planned: RSICD captions were archived during the evaluation phase and scored after \texttt{pycocoevalcap} had been
+installed (no caption was regenerated), and the design-to-evaluation gap of the end-to-end attack on the targets was not
+measured in the frozen evaluation (it was added post hoc, Section~\ref{M-subsubsec:enhanced} of the main text).
+
+Two incidents occurred during the evaluation run. On 21 October 2026 the padding token of MiniGPT-v2 was corrected, because the Llama-2 generation
+configuration uses an out-of-range padding index, which crashed batches of the free-form secondary questions; $24$ of
+$25$ stored replies regenerated identically and the remaining one differed only by a padding string that the parser
+ignores. On 27 October 2026 the last Gram computation was interrupted by a host power failure and resumed from the
+interrupted image; the row file was complete and contained no partial line. Attacked images are not bit-wise
+reproducible on regeneration, because atomic GPU accumulation changes the sign of near-zero gradient components, so they
+are archived with the results; target answers are deterministic.
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Calibration}
+\label{sec:calib}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/calib.pdf}
+\caption{Calibration phase on the $300$ calibration images (A-e2e: first $150$). (a) Mean image-level flip rate of each
+of the $24$ primary pairs over the budget grid (thin lines) and its mean per attack family (thick lines). (b) Share of
+pairs whose mean flip rate reaches $0.10$; the rule requires $0.75$ (red dashed line), which no budget reaches, so
+$\epsilon^\ast$ is set to the floor $16/255$ (shaded).}
+\label{fig:calib}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Mean image-level flip rate of the $24$ primary pairs on the calibration images.}
+\label{tab:cphase}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/cphase.tex}}
+\end{table}
+
+The selected baselines are spread over all six candidates (Laplacian energy and source-gradient norm $6$ pairs each,
+random-noise token drift $4$, pixel standard deviation and source feature norm $3$ each, clean accuracy $2$). Among the F1
+variants the Frobenius norm was selected for $14$ pairs, the whitened $\sigma_{\max}$ for $6$ and the raw $\sigma_{\max}$
+for $4$; among the F3 variants the minimum margin was selected for $13$ pairs.
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Frozen tests: per-pair values}
+\label{sec:frozen}
+
+\begin{table}[h]
+\centering
+\caption{N1 on the EarthVQA evaluation split at $\epsilon^\ast=16/255$: gain $g=|\rho_S(f^\ast_p,y_p)|-|\rho_S(b^\ast_p,
+y_p)|$ with $95\%$ image-bootstrap interval ($B=2000$). Verdicts: N no increment ($U<0.10$), \textbf{S} superior ($L>0$
+and Holm-adjusted one-sided $p<0.05$ over the $72$ tests), I inconclusive. $\dagger$: flagged by N3. $n$: images with at
+least five clean-correct evaluation questions. The observed median half-widths of the intervals are $0.071$ (F1),
+$0.083$ (F3) and $0.081$ (F4).}
+\label{tab:n1}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/n1.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Pair--family combinations whose interval-based classification differs between the image bootstrap and the
+block bootstrap over $25$ consecutive image identifiers. S$'$: lower bound above zero before multiplicity correction.}
+\label{tab:block}
+\scriptsize
+\input{tables/block.tex}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/reliability.pdf}
+\caption{(a) N2: rank correlation between the token drift of the target's own encoder and the flip rate (encoder-level
+pairs); supported if the interval lies inside $(-0.20,0.20)$. (b) N3 for the encoder-level pairs: seed retest (blue) and
+Spearman--Brown-corrected split-half reliability (red). (c) Split-half reliability for the end-to-end pairs. A pair is
+flagged ($\dagger$) if the upper bound of its frozen statistic is below $0.30$ (dashed line).}
+\label{fig:rel}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{N2 and N3: drift correlation, seed retest (seeds $0$ and $1$, first $300$ evaluation images) and split-half
+reliability ($200$ halvings), with $95\%$ intervals.}
+\label{tab:n2n3}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/n2n3.tex}}
+\end{table}
+
+One sensitivity analysis changes the N3 conclusion: applying the split-half criterion also to the encoder-level pairs,
+which the frozen protocol does not do, would flag $18$ of the $24$ pairs. With a median of $12$ evaluation questions per
+image, each half has about six questions, so the split-half statistic is coarse; Section~\ref{M-subsubsec:decomp} of the main text shows that
+this low reliability reflects the question-level nature of the outcome.
+
+\begin{table}[h]
+\centering
+\caption{D1, all combinations on the EarthVQA evaluation split at $16/255$ and $4/255$ with $95\%$ image-bootstrap
+intervals and per-target denominators (the six-model common-correct intersection covers $15.7\%$ of the questions, below
+the frozen threshold of $20\%$).}
+\label{tab:d1}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/d1.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Same-encoder minus mean cross-encoder flip rate per target, paired over images, with $95\%$ interval.
+$^\ast$: the same-encoder source is the target itself (A-e2e).}
+\label{tab:samecross}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/sec_samecross.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Incremental information and near-chance checks (post hoc analyses of the frozen records). X1: partial
+correlation and increase of the rank $R^2$ when the candidate is added to the baseline. X2a: without the two targets whose
+clean accuracy does not exceed the majority rate. X2b: only questions that at least five of the six targets answer
+correctly.}
+\label{tab:expl}
+\scriptsize
+\input{tables/expl_summary.tex}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Per-pair partial correlations and consensus-question gains (X1, X2b).}
+\label{tab:explpairs}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/expl_pairs.tex}}
+\end{table}
+
+% ------------------------------------------------------------------------------------------------------------
+\section{RSVQA-LR replication}
+\label{sec:rsvqa}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/rsvqa_scatter.pdf}
+\caption{Gain of each of the $12$ encoder-level pairs per family on (a) the EarthVQA evaluation split and (b) the
+RSVQA-LR evaluation tiles with a $5$\,km geographic split (secondary; geographic-component bootstrap). Bars and printed
+values: mean over pairs. Solid line: $g=0$; dashed line: $\delta=0.10$.}
+\label{fig:rsvqa}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{RSVQA-LR replication with intervals from a bootstrap over geographic components. N: $U<0.10$; S$'$: $L>0$
+(no multiplicity correction); I: otherwise.}
+\label{tab:rsvqa}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/rsvqa.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{RSVQA-LR encoder-level pairs under the attack, its matched surrogate and the random control (post hoc; first
+$300$ evaluation tiles). $^\ast$: same-encoder pair.}
+\label{tab:rsvqactl}
+\scriptsize
+\input{tables/rsvqa_controls.tex}
+\end{table}
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Precision control}
+\label{sec:precision}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/precision.pdf}
+\caption{Precision control (A-enc, $16/255$, $200$ evaluation images): mean flip rate of the deployed precision (blue;
+NF4 language model for LLaVA, fp16 for BLIP-2 OPT) and of the alternative precision (red), with the clean-answer
+agreement and the image-level rank correlation between the two precisions.}
+\label{fig:precision}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Numerical values of Fig.~\ref{fig:precision}, with image-bootstrap intervals.}
+\label{tab:precision}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/sec_precision.tex}}
+\end{table}
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Exploratory GeoChat target}
+\label{sec:geochat}
+
+GeoChat-7B \citep{Hu2023GeoChat} (revision \texttt{cca91eb4}), a fine-tuned LLaVA-1.5 whose CLIP-L/14 encoder runs at
+$504^2$ pixels, was added after the frozen evaluation. Its checkpoint was converted to the layout of the other LLaVA
+targets without changing any weight: the CLIP encoder weights equal those of LLaVA-1.5 (maximum absolute difference $0$
+over $391$ tensors), and the position embedding is interpolated from $24\times24$ to $36\times36$ patches with GeoChat's
+own procedure. GeoChat was queried with the prompt template of its repository, the yes/no suffix of the other targets, NF4
+quantisation of the language model and greedy decoding, on the archived clean, random-control and attacked images at
+$16/255$. On the calibration split its clean accuracy is $0.497$ and its rate of ``yes'' answers $0.866$ (ground truth
+$0.39$). On the first $20$ calibration images ($305$ questions), GeoChat's own short-answer suffix gives accuracy $0.443$
+and yes rate $0.908$, whereas LLaVA-1.5 under GeoChat's template gives $0.672$ and $0.548$. On the evaluation split the
+clean accuracy is $0.489$ (majority rate $0.616$), the valid-reply rate $1.000$ and the exclusion rate $0.070$, leaving
+$994$ images. CLIP perturbations flip $0.232$ of GeoChat's answers against $0.451$ on LLaVA-1.5: as with MiniGPT-v2, a
+change of input resolution weakens transfer between models that share encoder weights. The same-encoder contrast (CLIP
+source minus the mean of the two cross-encoder sources, paired over images) is $+0.125$ $[0.112,0.137]$ for A-enc and
+$+0.039$ $[0.031,0.047]$ for A-e2e.
+
+\begin{table}[h]
+\centering
+\caption{GeoChat, cross-encoder pairs: baseline $b^\ast$ selected on the calibration images and the partial correlation
+$\rho_S(f^\ast,y\mid b^\ast)$ with $95\%$ image-bootstrap interval. The selected variants are the whitened
+$\sigma_{\max}$ for F1 and the random-control flip rate for F4 in every pair; for F3 they are the fraction of margins
+below one, except for the e2e BLIP-2 OPT source, for which the median margin was selected (hence the negative sign).}
+\label{tab:geochatpc}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccc@{}}
+\toprule
+Source & $b^\ast$ & F1 & F3 & F4 \\
+\midrule
+enc EVA & noise drift & $+0.005$ [$-0.056$, $+0.068$] & $+0.286$ [$+0.224$, $+0.343$] & $+0.337$ [$+0.278$, $+0.398$] \\
+enc QwenViT & grad.\ norm & $-0.112$ [$-0.172$, $-0.051$] & $+0.343$ [$+0.282$, $+0.395$] & $+0.437$ [$+0.379$, $+0.494$] \\
+e2e BLIP-2 OPT & noise drift & $+0.012$ [$-0.053$, $+0.073$] & $-0.297$ [$-0.356$, $-0.233$] & $+0.309$ [$+0.252$, $+0.368$] \\
+e2e Qwen2-VL & grad.\ norm & $-0.148$ [$-0.209$, $-0.087$] & $+0.342$ [$+0.283$, $+0.399$] & $+0.417$ [$+0.360$, $+0.473$] \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{GeoChat: flip rate and gain of each family with $95\%$ interval and verdict before multiplicity correction (N no
+increment, I inconclusive, S$'$ superior candidate).}
+\label{tab:geochat}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/sec_geochat.tex}}
+\end{table}
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Post hoc analyses: per-pair values}
+\label{sec:posthoc}
+
+\begin{table}[h]
+\centering
+\caption{Signed analysis (direction fixed on the calibration split). Left: calibration-selected baseline $b^\ast$ with
+its correlation on the calibration and evaluation images, and the baseline that is best on the evaluation images.
+Middle: signed $\rho_S$ with $y$ of the share of Yes questions among the clean-correct questions and of the selected F1,
+F3 and F4. Right: signed gain $g_s$ and verdict (N, I, S as in Table~\ref{tab:n1}; Holm over $72$ tests,
+$B=20{,}000$).}
+\label{tab:signed}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/signed_pairs.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Question-level analysis. Questions: clean-correct question--image pairs; flip rate: attack flip rate over them.
+F4 and F3 versus $y$ on the same or on the other half of the clean-correct questions ($30$ halvings); $y_A$ vs.\ $y_B$:
+the attack flip rate on the two halves. AUROC of the negative margin for single-question flips with image-cluster
+bootstrap interval; flip probability given a flip or no flip under the random control; ICC of attack flips within
+images.}
+\label{tab:question}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/question_pairs.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Post-attack and third-model signals: $\rho_S$ with $y$ of the drift of the source's own tokens under its
+perturbation (encoder-level), of the flip rate of the source family's LVLM on the same perturbation, of the flip rate of
+an LVLM of the remaining family, the partial correlation of the latter given F4, and F4.}
+\label{tab:post}
+\scriptsize
+\input{tables/post_pairs.tex}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Land cover (EarthVQA segmentation masks): mean fraction over the evaluation images and mean $\rho_S$ over the
+$24$ primary pairs of the fraction with the attack flip rate and with F4.}
+\label{tab:landcover}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/landcover.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{End-to-end attack, post hoc retest and design-question control (first $300$ EarthVQA evaluation images). For
+each end-to-end source: mean flip rate on the design questions, on which the attack was optimised, and on the held-out
+evaluation questions, and the image-level rank correlation of the evaluation flip rate between attack seeds $0$ and $1$.
+$^\ast$: the source LVLM itself; $^\dagger$: same encoder family. Random: the random control on the same two question
+sets.}
+\label{tab:e2edesign}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/e2e_design.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Transfer-enhanced encoder-level attacks (momentum and input diversity, MI-DI; first $300$ EarthVQA evaluation
+images). Mean flip rate under the frozen PGD attack and its MI-DI version from each source encoder ($^\ast$: same encoder
+family), flip rate under the two-encoder MI-DI ensemble that excludes the target's family, and mean $\rho_S$ of F4 with
+the flip rate over the cross-encoder sources for PGD and MI-DI.}
+\label{tab:enhanced}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/enhanced.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Qwen2-VL with fixed inputs of $224^2$, $448^2$ (deployed) and $672^2$ pixels (first $300$ EarthVQA evaluation
+images): clean accuracy and mean flip rate (in parentheses: RMS of the perturbation at that input, 8-bit levels, on $40$
+images) under the random control, the encoder-level attacks and their matched surrogates.}
+\label{tab:resolution}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/resolution.tex}}
+\end{table}
+
+% ------------------------------------------------------------------------------------------------------------
+\section{Secondary tasks}
+\label{sec:tasks}
+
+The area-interval questions of EarthVQA are not usable, because three BLIP-based targets never produce a parsable
+interval. On the other tasks the damage follows the encoder families: $0.845$ of the correct InstructBLIP rural/urban
+answers flip under the EVA attack versus $0.049$ under CLIP; $0.527$ of the clean-correct LHRS-Bench answers of LLaVA
+change under the CLIP attack; for DIOR-RSVG grounding, $0.759$ of the clean successes of Qwen2-VL fail under the QwenViT
+attack and $0.36$--$0.39$ under the cross-encoder attacks; and in RSICD captioning the CLIP attack lowers the CIDEr-D of
+LLaVA by $0.281$ $[0.240,0.325]$, whereas the QwenViT attack and the random control lower it by less than $0.02$. The
+strength audit of the end-to-end attack ($50$ calibration images, $4/255$) shows that PGD-100 raises the white-box flip
+rate over PGD-20 for LLaVA ($0.765$ to $0.872$ on its design questions) and Qwen2-VL ($0.587$ to $0.643$) but not for
+BLIP-2 OPT ($0.575$).
+
+\begin{table}[h]
+\centering
+\caption{Secondary question types on EarthVQA (first $400$ evaluation images, A-enc at $16/255$).}
+\label{tab:kinds}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/sec_kinds.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{LHRS-Bench ($108$ images, $690$ questions): clean accuracy and the share of clean-correct answers that change
+under the random control and each encoder attack.}
+\label{tab:lhrs}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/sec_lhrs.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{RSICD captioning ($300$ test images): CIDEr-D on the clean image and under each condition, paired drop with
+image-bootstrap interval, and number of captions identical to the clean caption.}
+\label{tab:rsicd}
+\scriptsize
+\adjustbox{max width=\textwidth}{\input{tables/sec_rsicd.tex}}
+\end{table}
+
+\begin{thebibliography}{1}
+\bibitem[Kuckreja et~al.(2024)]{Hu2023GeoChat}
+Kuckreja, K., Danish, M.~S., Naseer, M., Das, A., Khan, S., \& Khan, F.~S. (2024). GeoChat: Grounded large
+vision-language model for remote sensing. In \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition
+(CVPR)} (pp. 27831--27840).
+\end{thebibliography}
+\end{document}
