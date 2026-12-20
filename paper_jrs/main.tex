@@ -1,0 +1,71 @@
+% ============================================================================================================
+% Journal of Remote Sensing -- research article (LaTeX source; submitted as PDF).
+% Build (WSL, from this folder):  pdflatex main && bibtex main && pdflatex main && pdflatex main
+% Numbers: numbers.tex (scripts/rev/make_eswa.py; frozen evaluation results/S10 and post hoc results/R1) and
+% numbers_r2.tex + tables/jrs_*.tex (scripts/rev/make_jrs.py; revision analyses results/R1/r2.json).
+% References: references.bib (scripts/rev/make_jrs_bib.py), style jrs.bst (vancouver.bst, first 10 authors).
+% Supplementary Materials: separate file supplement.tex (build it first; labels S-... are read via xr-hyper).
+% Build order: pdflatex supplement; pdflatex main; bibtex main; pdflatex supplement; pdflatex main; pdflatex main
+% ============================================================================================================
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,tabularx,multirow,adjustbox}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{lineno}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[square,numbers,sort&compress]{natbib}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue, filecolor=blue}
+\externaldocument{supplement}
+\usepackage{authblk}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\makeatletter\newcommand{\tablebody}[1]{\@@input #1 }\makeatother
+\setlength{\emergencystretch}{3em}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\input{numbers.tex}
+\input{numbers_r2.tex}
+\input{numbers_r3.tex}
+
+\title{Which answers will a transferred adversarial attack flip? Target-fragility screening for vision-language
+question answering on remote sensing imagery}
+\author[1]{Lemin Li}
+\author[1,*]{Yafei Song}
+\author[2,*]{Tianpeng Li}
+\author[2]{Manman Li}
+\author[3]{Fuyuan Xiao}
+\affil[1]{Air Defense and Antimissile School, Air Force Engineering University, Xi'an 710051, China}
+\affil[2]{Cyberspace Force Information Engineering University, Zhengzhou, China}
+\affil[3]{School of Big Data and Software Engineering, Chongqing University, Chongqing 401331, China}
+\affil[*]{Corresponding authors. E-mail: yafei\_song@163.com (Y.S.); ltp19880812@126.com (T.L.)}
+\date{}
+
+\begin{document}
+\maketitle
+\onehalfspacing
+\linenumbers
+
+\input{sections/abstract.tex}
+\input{sections/introduction.tex}
+\input{sections/related.tex}
+\input{sections/method.tex}
+\input{sections/experiments.tex}
+\input{sections/discussion.tex}
+\input{sections/conclusion.tex}
+\input{sections/back.tex}
+
+\bibliographystyle{jrs}
+\bibliography{references}
+
+
+\end{document}

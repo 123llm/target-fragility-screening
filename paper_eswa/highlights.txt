@@ -1,5 +1,0 @@
-Target-fragility screening ranks answers at risk without the attacker's model
-It probes only the deployed model: clean decision margin and sign-noise flips
-Both scores beat trivial baselines in about half of pairs; source spectra in none
-The margin score holds on a held-out model family; both hold on a second dataset
-Surrogates without adversarial structure reproduce most cross-encoder flips

@@ -1,0 +1,223 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1410" viewBox="0 0 1600 1410">
+
+<title>Overview of target-fragility screening (TFS)</title>
+<defs>
+  <style>
+    text{font-family:'Times New Roman','Cambria Math',Times,'SimSun',serif;fill:#1a1a1a}
+    .st{font-size:42px;font-weight:bold;font-style:italic}
+    .pt{font-size:27px;font-weight:bold}
+    .h{font-size:24px}
+    .hb{font-size:24px;font-weight:bold}
+    .t{font-size:23px}
+    .s{font-size:22px;fill:#333}
+    .mi{font-style:italic}
+    .eq{font-size:24px}
+    .sub{font-size:21.5px}
+    .n{font-size:22px;text-anchor:middle}
+  </style>
+  <pattern id="heat" width="88" height="72" patternUnits="userSpaceOnUse">
+    <rect width="22" height="18" fill="#c9daf0" /><rect x="22" width="22" height="18" fill="#f7d9c4" /><rect x="44" width="22" height="18" fill="#7fa6d9" /><rect x="66" width="22" height="18" fill="#eef1f6" />
+    <rect y="18" width="22" height="18" fill="#eef1f6" /><rect x="22" y="18" width="22" height="18" fill="#9fbde6" /><rect x="44" y="18" width="22" height="18" fill="#f2b78f" /><rect x="66" y="18" width="22" height="18" fill="#c9daf0" />
+    <rect y="36" width="22" height="18" fill="#f2b78f" /><rect x="22" y="36" width="22" height="18" fill="#eef1f6" /><rect x="44" y="36" width="22" height="18" fill="#c9daf0" /><rect x="66" y="36" width="22" height="18" fill="#f9c999" />
+    <rect y="54" width="22" height="18" fill="#9fbde6" /><rect x="22" y="54" width="22" height="18" fill="#f9c999" /><rect x="44" y="54" width="22" height="18" fill="#eef1f6" /><rect x="66" y="54" width="22" height="18" fill="#7fa6d9" />
+    <path d="M0,0 H88 M0,18 H88 M0,36 H88 M0,54 H88 M0,0 V72 M22,0 V72 M44,0 V72 M66,0 V72" stroke="#fff" stroke-width="1.4" />
+  </pattern>
+  <pattern id="flip" width="90" height="36" patternUnits="userSpaceOnUse">
+    <rect width="30" height="18" fill="#fde2cc" /><rect x="30" width="30" height="18" fill="#f9c08f" /><rect x="60" width="30" height="18" fill="#f08a3c" />
+    <rect y="18" width="30" height="18" fill="#fdf0e4" /><rect x="30" y="18" width="30" height="18" fill="#fde2cc" /><rect x="60" y="18" width="30" height="18" fill="#f9c08f" />
+    <path d="M0,0 H90 M0,18 H90 M0,0 V36 M30,0 V36 M60,0 V36" stroke="#fff" stroke-width="1.4" />
+  </pattern>
+  <g id="db"><path d="M4,16 v76 a46,14 0 0 0 92,0 v-76" fill="#8fb3e3" stroke="#2f5d8a" stroke-width="2.4" /><ellipse cx="50" cy="16" rx="46" ry="14" fill="#b7cdee" stroke="#2f5d8a" stroke-width="2.4" /><path d="M4,42 a46,14 0 0 0 92,0 M4,68 a46,14 0 0 0 92,0" fill="none" stroke="#2f5d8a" stroke-width="2" /></g>
+  <g id="robot"><line x1="28" y1="2" x2="28" y2="9" stroke="#333" stroke-width="2" /><circle cx="28" cy="4" r="3.5" fill="#e0453a" stroke="#333" stroke-width="1.4" />
+    <rect x="6" y="9" width="44" height="30" rx="8" fill="currentColor" stroke="#333" stroke-width="2" />
+    <circle cx="19" cy="23" r="6" fill="#fff" stroke="#333" stroke-width="1.6" /><circle cx="37" cy="23" r="6" fill="#fff" stroke="#333" stroke-width="1.6" />
+    <circle cx="19" cy="24" r="2.5" fill="#333" /><circle cx="37" cy="24" r="2.5" fill="#333" />
+    <rect x="12" y="42" width="32" height="14" rx="4" fill="currentColor" stroke="#333" stroke-width="2" /></g>
+  <g id="lock"><path d="M10,16 v-5 a7,7 0 0 1 14,0 v5" fill="none" stroke="#444" stroke-width="2.6" /><rect x="6" y="15" width="22" height="17" rx="3" fill="#f5c04a" stroke="#444" stroke-width="2" /><circle cx="17" cy="23" r="2.4" fill="#444" /></g>
+  <g id="doc"><path d="M4,2 h24 l9,9 v38 h-33 z" fill="#fff" stroke="#444" stroke-width="2" /><path d="M28,2 v9 h9" fill="none" stroke="#444" stroke-width="2" /><path d="M10,18 h20 M10,25 h20 M10,32 h13" stroke="#8a8a8a" stroke-width="2" /></g>
+  <g id="snow" stroke="#3f8fd8" stroke-width="2.6" stroke-linecap="round"><path d="M0,-14 V14 M-12,-7 L12,7 M-12,7 L12,-7" /><path d="M-4,-11 L0,-7 L4,-11 M-4,11 L0,7 L4,11" /></g>
+  <g id="tile"><rect width="50" height="50" rx="4" fill="#cfc3a6" stroke="#3b5f8f" stroke-width="2" /><path d="M0,30 C16,24 32,36 50,28 V38 C32,46 16,34 0,40 z" fill="#7fb2e5" /><rect x="6" y="6" width="12" height="10" fill="#e9e4d8" /><rect x="24" y="5" width="10" height="13" fill="#e9e4d8" /><rect x="38" y="7" width="8" height="9" fill="#d8cfbf" />
+    <g fill="#e0453a"><circle cx="10" cy="22" r="1.8" /><circle cx="30" cy="20" r="1.8" /><circle cx="42" cy="42" r="1.8" /><circle cx="18" cy="44" r="1.8" /><circle cx="44" cy="22" r="1.8" /></g></g>
+</defs>
+<rect x="14" y="14" width="776" height="1240" fill="#f9dde3" stroke="#333" stroke-width="3" stroke-dasharray="11 6" />
+<rect x="810" y="14" width="776" height="1240" fill="#dfe3f4" stroke="#333" stroke-width="3" stroke-dasharray="11 6" />
+<text x="402" y="66" text-anchor="middle" class="st" font-size="42">第 1 步：校准并冻结 TFS</text>
+<text x="1198" y="66" text-anchor="middle" class="st" font-size="42">第 2 步：筛查与分流</text>
+
+<rect x="30" y="86" width="744" height="614" fill="#fdf3e7" />
+<text x="46" y="122" class="pt" font-size="27">校准集：扰动、查询与测量</text>
+<use href="#db" x="46" y="150" />
+<text x="96" y="290" text-anchor="middle" class="hb" font-size="24">EarthVQA</text>
+<text x="96" y="314" text-anchor="middle" class="s" font-size="22">验证集</text>
+<circle cx="184" cy="180" r="15" fill="#fff" stroke="#222" stroke-width="1.8" /><text x="184" y="187" class="n" font-size="22">1</text>
+<line x1="150" y1="204" x2="208" y2="204" stroke="#222" stroke-width="2.4" /><path d="M220,204 l-12,-5.5 v11 z" fill="#222" />
+<text x="184" y="234" text-anchor="middle" class="s" font-size="22">按种子</text><text x="184" y="258" text-anchor="middle" class="s" font-size="22">划分</text>
+<rect x="224" y="146" width="216" height="38" rx="5" fill="#e9e9e9" stroke="#999" stroke-width="1.6" />
+<text x="332" y="172" text-anchor="middle" class="s" style="fill:#777" font-size="22">预实验 300（排除）</text>
+<line x1="236" y1="165" x2="428" y2="165" stroke="#d03b3b" stroke-width="2" />
+<rect x="224" y="192" width="216" height="38" rx="5" fill="#fbefc9" stroke="#b07a10" stroke-width="1.8" />
+<text x="332" y="219" text-anchor="middle" class="t" font-size="23">校准集 C：300</text>
+<rect x="224" y="238" width="216" height="38" rx="5" fill="#d6e0ee" stroke="#56708a" stroke-width="1.8" />
+<text x="332" y="265" text-anchor="middle" class="t" font-size="23">评估集 E：1069</text>
+<rect x="224" y="288" width="216" height="80" rx="5" fill="#fff" stroke="#999" stroke-width="1.4" />
+<circle cx="272" cy="328" r="28" fill="none" stroke="#b07a10" stroke-width="1.6" stroke-dasharray="5 3" />
+<g fill="#fbefc9" stroke="#b07a10" stroke-width="1.5"><rect x="257" y="313" width="14" height="14" /><rect x="274" y="320" width="14" height="14" /><rect x="260" y="332" width="14" height="14" /></g>
+<circle cx="380" cy="328" r="34" fill="none" stroke="#56708a" stroke-width="1.6" stroke-dasharray="5 3" />
+<g fill="#d6e0ee" stroke="#56708a" stroke-width="1.5"><rect x="356" y="308" width="14" height="14" /><rect x="373" y="312" width="14" height="14" /><rect x="389" y="320" width="14" height="14" /><rect x="363" y="330" width="14" height="14" /><rect x="380" y="338" width="14" height="14" /></g>
+<text x="332" y="394" text-anchor="middle" class="s" font-size="22">RSVQA-LR：5 km 缓冲区</text>
+<path d="M440,211 H452 V351 H456" fill="none" stroke="#222" stroke-width="2.2" /><path d="M468,351 l-12,-5.5 v11 z" fill="#222" />
+<circle cx="474" cy="150" r="15" fill="#fff" stroke="#222" stroke-width="1.8" /><text x="474" y="157" class="n" font-size="22">2</text><text x="494" y="158" class="h" font-size="24">在源模型上攻击</text>
+<rect x="500" y="172" width="144" height="38" rx="6" fill="#dce8f6" stroke="#4f81bd" stroke-width="1.8" /><text x="572" y="198" text-anchor="middle" class="s" font-size="22">池化词元</text>
+<rect x="500" y="218" width="144" height="38" rx="6" fill="#dce8f6" stroke="#4f81bd" stroke-width="1.8" /><text x="572" y="244" text-anchor="middle" class="s" font-size="22">ViT 块</text>
+<rect x="500" y="264" width="144" height="38" rx="6" fill="#dce8f6" stroke="#4f81bd" stroke-width="1.8" /><text x="572" y="290" text-anchor="middle" class="s" font-size="22">图块嵌入</text>
+<path d="M572,264 V256 M572,218 V210" stroke="#222" stroke-width="2" /><path d="M572,210 l-5.5,12 h11 z" fill="#222" />
+<use href="#snow" x="482" y="237" transform="translate(482,237) scale(0.85) translate(-482,-237)" />
+<circle cx="690" cy="191" r="18" fill="#fff" stroke="#d03b3b" stroke-width="2.2" /><text x="690" y="199" text-anchor="middle" class="eq mi" font-size="24">ℓ</text>
+<line x1="644" y1="191" x2="660" y2="191" stroke="#222" stroke-width="2" /><path d="M672,191 l-12,-5.5 v11 z" fill="#222" />
+<path d="M690,209 V314 H495 V318" fill="none" stroke="#d03b3b" stroke-width="2.4" stroke-dasharray="7 4" /><path d="M495,326 l-5.5,-12 h11 z" fill="#d03b3b" />
+<text x="700" y="268" class="eq" style="fill:#d03b3b" font-size="24">∇</text>
+<use href="#tile" x="470" y="326" />
+<line x1="512" y1="326" x2="522" y2="314" stroke="#222" stroke-width="2" /><path d="M529,305 l-1.5,12.5 l-8.4,-7 z" fill="#222" />
+<text x="530" y="348" class="s" font-size="22"><tspan class="mi">x̃</tspan> = Π(<tspan class="mi">x</tspan><tspan dy="5" class="sub">01</tspan><tspan dy="-5"> + </tspan><tspan class="mi">δ</tspan>)</text>
+<text x="530" y="374" class="s" font-size="22">‖<tspan class="mi">δ</tspan>‖<tspan dy="5" class="sub">∞</tspan><tspan dy="-5"> ≤ </tspan><tspan class="mi">ε</tspan>/255</text>
+<text x="470" y="412" class="s" font-size="22"><tspan class="mi">ε</tspan> ∈</text>
+<g fill="#fff" stroke="#e08a3c" stroke-width="1.6"><rect x="506" y="390" width="30" height="28" rx="5" /><rect x="540" y="390" width="30" height="28" rx="5" /><rect x="574" y="390" width="30" height="28" rx="5" /><rect x="608" y="390" width="30" height="28" rx="5" /><rect x="642" y="390" width="30" height="28" rx="5" /><rect x="676" y="390" width="30" height="28" rx="5" /></g>
+<g class="s" text-anchor="middle"><text font-size="22" x="521" y="412">1</text><text font-size="22" x="555" y="412">2</text><text font-size="22" x="589" y="412">4</text><text font-size="22" x="623" y="412">8</text><text font-size="22" x="657" y="412">12</text><text font-size="22" x="691" y="412">16</text></g>
+<line x1="606" y1="418" x2="606" y2="452" stroke="#222" stroke-width="2.2" /><path d="M606,464 l-5.5,-12 h11 z" fill="#222" />
+<circle cx="344" cy="446" r="15" fill="#fff" stroke="#222" stroke-width="1.8" /><text x="344" y="453" class="n" font-size="22">3</text><text x="364" y="454" class="h" font-size="24">查询六个目标</text>
+<use href="#robot" x="326" y="468" style="color:#f5b942" />
+<use href="#robot" x="396" y="468" style="color:#f5b942" />
+<use href="#robot" x="466" y="468" style="color:#f5b942" />
+<use href="#robot" x="536" y="468" style="color:#f5b942" />
+<use href="#robot" x="606" y="468" style="color:#56b4e9" />
+<use href="#robot" x="676" y="468" style="color:#b49be0" />
+<text x="539" y="552" text-anchor="middle" class="s" font-size="22">部署目标（EVA ×4 · CLIP · QwenViT）</text>
+<line x1="322" y1="498" x2="312" y2="498" stroke="#222" stroke-width="2" /><path d="M302,498 l12,-5.5 v11 z" fill="#222" />
+<rect x="46" y="440" width="254" height="100" rx="12" fill="#fff" stroke="#4f81bd" stroke-width="1.8" />
+<text x="60" y="470" class="s" font-size="22">问：有道路吗？</text>
+<text x="60" y="498" class="s" font-size="22">干净：是</text>
+<text x="60" y="526" class="s" font-size="22">攻击后： <tspan style="fill:#d03b3b;font-weight:bold">否</tspan> (翻转)</text>
+<circle cx="60" cy="590" r="15" fill="#fff" stroke="#222" stroke-width="1.8" /><text x="60" y="597" class="n" font-size="22">4</text><text x="80" y="598" class="h" font-size="24">干净图像上回答正确的评估问题的图像级翻转率</text>
+<text x="56" y="652" class="eq" font-size="24"><tspan class="mi">y</tspan><tspan dy="6" class="sub mi">p</tspan><tspan dy="-6">(</tspan><tspan class="mi">x</tspan>) = |{<tspan class="mi">q</tspan> ∈ <tspan class="mi">C</tspan><tspan dy="6" class="sub mi">t</tspan><tspan dy="-6">(</tspan><tspan class="mi">x</tspan>) : <tspan class="mi">â</tspan><tspan dy="6" class="sub mi">t</tspan><tspan dy="-6">(</tspan><tspan class="mi">x̃</tspan>, <tspan class="mi">q</tspan>) 翻转}| / |<tspan class="mi">C</tspan><tspan dy="6" class="sub mi">t</tspan><tspan dy="-6">(</tspan><tspan class="mi">x</tspan>)|</text>
+<text x="660" y="628" text-anchor="middle" class="s" font-size="22">C 翻转网格：配对 × <tspan class="mi">ε</tspan></text>
+<rect x="586" y="638" width="160" height="36" fill="url(#flip)" stroke="#888" stroke-width="1" />
+<line x1="666" y1="674" x2="666" y2="700" stroke="#222" stroke-width="2.2" /><path d="M666,712 l-5.5,-12 h11 z" fill="#222" />
+
+<rect x="30" y="716" width="744" height="524" fill="#fbe3d3" />
+<text x="46" y="752" class="pt" font-size="27">仅在校准图像上做选择，然后冻结</text>
+<circle cx="60" cy="790" r="15" fill="#fff" stroke="#222" stroke-width="1.8" /><text x="60" y="797" class="n" font-size="22">5</text><text x="80" y="798" class="h" font-size="24">目标侧分数</text>
+<g class="s" text-anchor="middle"><text font-size="22" x="100" y="832">MS</text><text font-size="22" x="160" y="832">NP</text><text font-size="22" x="275" y="832">参照基线</text></g>
+<rect x="70" y="842" width="290" height="130" fill="url(#heat)" stroke="#666" stroke-width="1.2" />
+<path d="M130,842 V972 M190,842 V972" stroke="#fbe3d3" stroke-width="4" />
+<text transform="translate(58,907) rotate(-90)" text-anchor="middle" class="s" font-size="22">图像</text>
+<text x="46" y="1000" class="s" font-size="22">只用干净图像和符号</text>
+<text x="46" y="1026" class="s" font-size="22">噪声；从不使用受攻击</text>
+<text x="46" y="1052" class="s" font-size="22">图像或攻击结果</text>
+<circle cx="414" cy="790" r="15" fill="#fff" stroke="#222" stroke-width="1.8" /><text x="414" y="797" class="n" font-size="22">6</text><text x="434" y="798" class="h" font-size="24">逐配对选择</text>
+<text x="560" y="832" text-anchor="middle" class="s" font-size="22">|<tspan class="mi">ρ</tspan><tspan dy="5" class="sub">S</tspan><tspan dy="-5">(·, </tspan><tspan class="mi">y</tspan><tspan dy="5" class="sub mi">p</tspan><tspan dy="-5">)|（在 C 上）</tspan></text>
+<line x1="420" y1="950" x2="700" y2="950" stroke="#444" stroke-width="2" /><line x1="420" y1="950" x2="420" y2="846" stroke="#444" stroke-width="2" />
+<g fill="#8fb3e3" stroke="#2f5d8a" stroke-width="1.2"><rect x="432" y="916" width="22" height="34" /><rect x="462" y="900" width="22" height="50" /><rect x="492" y="926" width="22" height="24" /><rect x="552" y="910" width="22" height="40" /><rect x="582" y="930" width="22" height="20" /><rect x="612" y="894" width="22" height="56" /><rect x="642" y="920" width="22" height="30" /><rect x="672" y="906" width="22" height="44" /></g>
+<rect x="522" y="862" width="22" height="88" fill="#f5b942" stroke="#b07a10" stroke-width="1.4" />
+<text x="533" y="856" text-anchor="middle" class="s" style="fill:#b07a10" font-size="22">max</text>
+<text x="400" y="982" class="s" font-size="22"><tspan class="mi">v</tspan>*<tspan dy="5" class="sub mi">p</tspan><tspan dy="-5"> = argmax |</tspan><tspan class="mi">ρ</tspan><tspan dy="5" class="sub">S</tspan><tspan dy="-5">|（在裕度统计量中）</tspan></text>
+<text x="400" y="1008" class="s" font-size="22"><tspan class="mi">ε</tspan>*：最小的 <tspan class="mi">ε</tspan> ，使 ≥ 75% 的配对</text>
+<text x="400" y="1034" class="s" font-size="22">的平均翻转率 ≥ 0.10（否则取兜底值）</text>
+<rect x="46" y="1086" width="380" height="112" rx="8" fill="#fff" stroke="#e2b9a0" stroke-width="1.4" />
+<text x="58" y="1120" class="s" font-size="22">MS： <tspan class="mi">m</tspan><tspan dy="5" class="sub mi">t</tspan><tspan dy="-5">(</tspan><tspan class="mi">x</tspan>, <tspan class="mi">q</tspan>) = <tspan class="mi">z</tspan><tspan dy="5" class="sub mi">t</tspan><tspan dy="-5">(</tspan><tspan class="mi">a</tspan>) − <tspan class="mi">z</tspan><tspan dy="5" class="sub mi">t</tspan><tspan dy="-5">(</tspan><tspan class="mi">ā</tspan>)</text>
+<text x="58" y="1152" class="s" font-size="22">NP：在扰动 <tspan class="mi">ε</tspan> sign(<tspan class="mi">ξ</tspan>)/255</text>
+<text x="58" y="1182" class="s" font-size="22">下干净正确问题 <tspan class="mi">C</tspan><tspan dy="5" class="sub mi">t</tspan><tspan dy="-5">(</tspan><tspan class="mi">x</tspan>)</text>
+<line x1="480" y1="1046" x2="480" y2="1088" stroke="#222" stroke-width="2.2" /><path d="M480,1100 l-5.5,-12 h11 z" fill="#222" />
+<use href="#doc" x="446" y="1102" transform="translate(446,1102) scale(1.9) translate(-446,-1102)" />
+<use href="#lock" x="482" y="1150" transform="translate(482,1150) scale(1.5) translate(-482,-1150)" />
+<circle cx="556" cy="1092" r="15" fill="#fff" stroke="#222" stroke-width="1.8" /><text x="556" y="1099" class="n" font-size="22">7</text><text x="576" y="1100" class="h" font-size="24">冻结</text>
+<text x="548" y="1134" class="s" font-size="22">一次写入文件：</text>
+<text x="548" y="1160" class="s" font-size="22"><tspan class="mi">ε</tspan>*, <tspan class="mi">v</tspan>*<tspan dy="5" class="sub mi">p</tspan><tspan dy="-5">、符号 </tspan><tspan class="mi">σ</tspan><tspan dy="5" class="sub mi">p</tspan></text>
+<text x="548" y="1186" class="s" font-size="22">SHA-256 → 决策日志</text>
+
+<rect x="826" y="86" width="744" height="474" fill="#eaf0f8" />
+<circle cx="846" cy="116" r="16" fill="#fff" stroke="#222" stroke-width="1.8" /><text x="846" y="123" class="n" font-size="22">8</text><text x="868" y="126" class="pt" font-size="27">哈希门控后查询目标</text>
+<use href="#doc" x="846" y="168" transform="translate(846,168) scale(1.4) translate(-846,-168)" />
+<use href="#lock" x="870" y="198" />
+<text x="872" y="270" text-anchor="middle" class="s" font-size="22">冻结文件</text>
+<line x1="904" y1="210" x2="926" y2="210" stroke="#222" stroke-width="2.2" /><path d="M938,210 l-12,-5.5 v11 z" fill="#222" />
+<path d="M1010,160 L1080,210 L1010,260 L940,210 z" fill="#e1d5e7" stroke="#9673a6" stroke-width="2.2" />
+<text x="1010" y="206" text-anchor="middle" class="s" font-size="22">哈希</text><text x="1010" y="230" text-anchor="middle" class="s" font-size="22">已记录？</text>
+<path d="M1046,184 C1064,160 1072,156 1092,156" fill="none" stroke="#222" stroke-width="2.2" /><path d="M1104,156 l-12,-5.5 v11 z" fill="#222" />
+<path d="M1046,236 C1064,260 1072,266 1092,266" fill="none" stroke="#222" stroke-width="2.2" /><path d="M1104,266 l-12,-5.5 v11 z" fill="#222" />
+<text x="1062" y="148" class="s" font-size="22">否</text><text x="1052" y="294" class="s" font-size="22">是</text>
+<rect x="1106" y="136" width="170" height="40" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.8" />
+<text x="1191" y="163" text-anchor="middle" class="t" font-size="23">拒绝筛查</text>
+<rect x="1106" y="246" width="170" height="40" rx="6" fill="#dbe6f5" stroke="#3f6fc0" stroke-width="1.8" />
+<text x="1191" y="273" text-anchor="middle" class="t" font-size="23">开始筛查</text>
+<use href="#tile" x="1340" y="226" />
+<text x="1300" y="306" class="s" font-size="22">新图像 <tspan class="mi">x</tspan>，问题 <tspan class="mi">Q</tspan>(<tspan class="mi">x</tspan>)</text>
+<line x1="1276" y1="266" x2="1326" y2="266" stroke="#222" stroke-width="2.2" /><path d="M1338,266 l-12,-5.5 v11 z" fill="#222" />
+<path d="M1365,318 V334 H1016 V376" fill="none" stroke="#222" stroke-width="2.2" /><path d="M1016,388 l-5.5,-12 h11 z" fill="#222" />
+<path d="M1365,334 H1384 V376" fill="none" stroke="#222" stroke-width="2.2" /><path d="M1384,388 l-5.5,-12 h11 z" fill="#222" />
+<rect x="846" y="390" width="340" height="150" rx="10" fill="#e2f0d9" stroke="#70ad47" stroke-width="2" />
+<circle cx="870" cy="420" r="15" fill="#fff" stroke="#222" stroke-width="1.8" /><text x="870" y="427" class="n" font-size="22">9</text><text x="892" y="428" class="hb" font-size="24">干净查询 ×1</text>
+<text x="862" y="466" class="s" font-size="22">首词元得分 → 裕度</text>
+<text x="862" y="494" class="s" font-size="22"><tspan class="mi">m</tspan><tspan dy="5" class="sub mi">t</tspan><tspan dy="-5">(</tspan><tspan class="mi">x</tspan>, <tspan class="mi">q</tspan>) for <tspan class="mi">q</tspan> ∈ <tspan class="mi">C</tspan><tspan dy="5" class="sub mi">t</tspan><tspan dy="-5">(</tspan><tspan class="mi">x</tspan>)</text>
+<text x="862" y="524" class="s" font-size="22"><tspan font-weight="bold">MS</tspan> 采用冻结的统计量 <tspan class="mi">v</tspan>*</text>
+<rect x="1214" y="390" width="340" height="150" rx="10" fill="#fbe5d6" stroke="#ed7d31" stroke-width="2" />
+<circle cx="1238" cy="420" r="15" fill="#fff" stroke="#222" stroke-width="1.8" /><text x="1238" y="427" class="n" font-size="22">10</text><text x="1260" y="428" class="hb" font-size="24">符号噪声 ×<tspan class="mi">K</tspan></text>
+<text x="1230" y="466" class="s" font-size="22"><tspan class="mi">δ</tspan><tspan dy="5" class="sub mi">k</tspan><tspan dy="-5"> = </tspan><tspan class="mi">ε</tspan>* sign(<tspan class="mi">ξ</tspan><tspan dy="5" class="sub mi">k</tspan><tspan dy="-5">)/255，只读回答</tspan></text>
+<text x="1230" y="494" class="s" font-size="22">黑盒，无需梯度</text>
+<text x="1230" y="524" class="s" font-size="22"><tspan font-weight="bold">NP</tspan> = 平均翻转率</text>
+<line x1="1016" y1="540" x2="1016" y2="580" stroke="#222" stroke-width="2.2" /><path d="M1016,592 l-5.5,-12 h11 z" fill="#222" />
+<line x1="1384" y1="540" x2="1384" y2="580" stroke="#222" stroke-width="2.2" /><path d="M1384,592 l-5.5,-12 h11 z" fill="#222" />
+
+<rect x="826" y="576" width="744" height="664" fill="#dcf1f3" />
+<circle cx="846" cy="626" r="16" fill="#fff" stroke="#222" stroke-width="1.8" /><text x="846" y="633" class="n" font-size="22">11</text><text x="868" y="636" class="pt" font-size="27">按冻结符号排序并分流</text>
+<rect x="846" y="660" width="340" height="360" rx="10" fill="#fff" stroke="#9fbde6" stroke-width="1.6" />
+<text x="1016" y="694" text-anchor="middle" class="hb" font-size="24">图像排序</text>
+<g stroke="#2f5d8a" stroke-width="1.2">
+<rect x="920" y="716" width="240" height="30" fill="#e9a266" stroke="#c96a26" />
+<rect x="920" y="756" width="206" height="30" fill="#e9a266" stroke="#c96a26" />
+<rect x="920" y="812" width="170" height="30" fill="#8fb3e3" />
+<rect x="920" y="852" width="138" height="30" fill="#8fb3e3" />
+<rect x="920" y="892" width="104" height="30" fill="#8fb3e3" />
+<rect x="920" y="932" width="70" height="30" fill="#8fb3e3" />
+</g>
+<use href="#tile" x="866" y="716" transform="translate(866,716) scale(0.6) translate(-866,-716)" />
+<use href="#tile" x="866" y="756" transform="translate(866,756) scale(0.6) translate(-866,-756)" />
+<use href="#tile" x="866" y="812" transform="translate(866,812) scale(0.6) translate(-866,-812)" />
+<use href="#tile" x="866" y="852" transform="translate(866,852) scale(0.6) translate(-866,-852)" />
+<use href="#tile" x="866" y="892" transform="translate(866,892) scale(0.6) translate(-866,-892)" />
+<use href="#tile" x="866" y="932" transform="translate(866,932) scale(0.6) translate(-866,-932)" />
+<line x1="856" y1="799" x2="1176" y2="799" stroke="#d03b3b" stroke-width="2.4" stroke-dasharray="8 5" />
+<text x="1016" y="1002" text-anchor="middle" class="s" font-size="22">逐图像风险分数</text>
+<rect x="1214" y="660" width="340" height="360" rx="10" fill="#fff" stroke="#9fbde6" stroke-width="1.6" />
+<text x="1384" y="694" text-anchor="middle" class="hb" font-size="24">问题–图像排序</text>
+<g class="s" font-size="22">
+<rect x="1230" y="716" width="308" height="30" rx="4" fill="#fbe5d6" stroke="#ed7d31" stroke-width="1.2" /><text x="1240" y="738" font-size="22">水体旁有道路？· #7</text>
+<rect x="1230" y="756" width="308" height="30" rx="4" fill="#fbe5d6" stroke="#ed7d31" stroke-width="1.2" /><text x="1240" y="778" font-size="22">有建筑？· #3</text>
+<rect x="1230" y="812" width="308" height="30" rx="4" fill="#eef3fa" stroke="#9fbde6" stroke-width="1.2" /><text x="1240" y="834" font-size="22">有农田？· #7</text>
+<rect x="1230" y="852" width="308" height="30" rx="4" fill="#eef3fa" stroke="#9fbde6" stroke-width="1.2" /><text x="1240" y="874" font-size="22">有水体？· #12</text>
+<rect x="1230" y="892" width="308" height="30" rx="4" fill="#eef3fa" stroke="#9fbde6" stroke-width="1.2" /><text x="1240" y="914" font-size="22">有道路？· #3</text>
+<rect x="1230" y="932" width="308" height="30" rx="4" fill="#eef3fa" stroke="#9fbde6" stroke-width="1.2" /><text x="1240" y="954" font-size="22">有裸地？· #12</text>
+</g>
+<line x1="1224" y1="799" x2="1544" y2="799" stroke="#d03b3b" stroke-width="2.4" stroke-dasharray="8 5" />
+<text x="1384" y="1002" text-anchor="middle" class="s" font-size="22">先噪声翻转，再按小裕度</text>
+<text x="1198" y="1058" text-anchor="middle" class="s" style="fill:#d03b3b" font-size="22">复核预算：排序前 <tspan class="mi">k</tspan> 项</text>
+<line x1="1016" y1="1070" x2="1016" y2="1100" stroke="#222" stroke-width="2.2" /><path d="M1016,1112 l-5.5,-12 h11 z" fill="#222" />
+<line x1="1384" y1="1070" x2="1384" y2="1100" stroke="#222" stroke-width="2.2" /><path d="M1384,1112 l-5.5,-12 h11 z" fill="#222" />
+<rect x="856" y="1114" width="320" height="44" rx="22" fill="#fff" stroke="#c96a26" stroke-width="2" />
+<text x="1016" y="1143" text-anchor="middle" class="t" font-size="23">预算内 → 分析员复核</text>
+<rect x="1224" y="1114" width="320" height="44" rx="22" fill="#fff" stroke="#3f6fc0" stroke-width="2" />
+<text x="1384" y="1143" text-anchor="middle" class="t" font-size="23">其余 → 直接作答</text>
+<text x="1198" y="1206" text-anchor="middle" class="s mi" font-size="22">无需源模型，也无需受攻击图像</text>
+<path d="M466,1196 V1214 H800 V202 H828" fill="none" stroke="#3f6fc0" stroke-width="2.6" stroke-dasharray="9 5" /><path d="M842,202 l-12,-5.5 v11 z" fill="#3f6fc0" />
+
+<rect x="14" y="1268" width="1572" height="128" fill="#fff" stroke="#333" stroke-width="3" stroke-dasharray="11 6" />
+<use href="#snow" x="56" y="1306" /><text x="80" y="1314" class="h" font-size="24">冻结权重</text>
+<use href="#robot" x="300" y="1278" style="color:#f5b942" /><text x="364" y="1314" class="h" font-size="24">EVA 目标</text>
+<use href="#robot" x="560" y="1278" style="color:#56b4e9" /><text x="624" y="1314" class="h" font-size="24">CLIP 目标</text>
+<use href="#robot" x="830" y="1278" style="color:#b49be0" /><text x="894" y="1314" class="h" font-size="24">QwenViT 目标</text>
+<use href="#lock" x="1140" y="1290" /><text x="1180" y="1314" class="h" font-size="24">哈希</text>
+<rect x="42" y="1342" width="30" height="30" fill="#fbefc9" stroke="#b07a10" stroke-width="1.8" /><text x="84" y="1365" class="h" font-size="24">校准数据</text>
+<rect x="300" y="1342" width="30" height="30" fill="#d6e0ee" stroke="#56708a" stroke-width="1.8" /><text x="342" y="1365" class="h" font-size="24">评估数据</text>
+<line x1="560" y1="1357" x2="610" y2="1357" stroke="#d03b3b" stroke-width="2.6" stroke-dasharray="7 4" /><path d="M624,1357 l-12,-5.5 v11 z" fill="#d03b3b" /><text x="636" y="1365" class="h" font-size="24">梯度</text>
+<line x1="830" y1="1357" x2="880" y2="1357" stroke="#3f6fc0" stroke-width="2.6" stroke-dasharray="9 5" /><path d="M894,1357 l-12,-5.5 v11 z" fill="#3f6fc0" /><text x="906" y="1365" class="h" font-size="24">冻结的选择</text>
+</svg>

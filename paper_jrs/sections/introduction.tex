@@ -1,0 +1,84 @@
+% ============================================================================================================
+% I. Introduction (no subsections). Fig. 1: concept figure; Fig. 2: data figure (numbers from Table main/heldout).
+% ============================================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Vision-language models (VLMs) now answer natural-language questions about remote sensing images. Remote sensing visual
+question answering (VQA) moved from task-specific networks on RSVQA \citep{Lobry2020RSVQA,Zheng2022MAIN} to relational
+reasoning over high-resolution urban and rural scenes in EarthVQA \citep{Wang2024EarthVQA}, and general and
+Earth-observation VLMs such as GeoChat \citep{Hu2023GeoChat}, VHM \citep{Pang2025VHM} and EarthDial
+\citep{Soni2025EarthDial} answer such questions in a single interface. Most of these models reuse a few public vision
+encoders: LLaVA-1.5 and GeoChat build on CLIP ViT-L/14 \citep{Liu2024LLaVA15}, BLIP-2, InstructBLIP and MiniGPT-v2
+share an EVA ViT-g encoder \citep{Li2023BLIP2,Dai2023InstructBLIP,Chen2023MiniGPTv2}, and EarthDial starts from an
+InternVL model \citep{Chen2024InternVL25}.
+
+This reuse makes deployed models exposed to transferred adversarial perturbations. Remote sensing classifiers and
+detectors can be fooled by small perturbations \citep{Xu2021ThreatRS,Chen2021EmpiricalRS,Lian2022AerialPatch}, and
+adversarial examples crafted on one network often fool another \citep{Szegedy2014Intriguing,Liu2017Delving}. An adversary
+can therefore compute a perturbation on an open VLM or vision encoder and submit the perturbed image to a deployed model
+whose weights it cannot access; such transfer has been shown for VLMs and their encoders
+\citep{Zhao2023AttackVLM,Schlarmann2023AdversarialMM,Mei2025VEAttack}. Its size varies strongly between model pairs
+\citep{Schlarmann2024RobustCLIP,Schaeffer2024Failures}, and published evaluations report it as an average over images.
+An operator of a remote sensing VQA service needs a different quantity: which answers are at risk, so that they can be
+sent to an analyst or a second model before an attack happens.
+
+Existing predictors of transferability answer this question from the attacker's side. They relate transfer to the
+source model and to source--target similarity \citep{Demontis2019Why,Liang2021Uncovering}, rank attacked examples with
+surrogate ensembles \citep{Levy2024Ranking}, or summarise the spectral sensitivity of the source encoder
+\citep{Zhang2025DISCO}. All of them need the source model or the attacked image, and the defender of a deployed system
+has neither. On the defender's side, low confidence flags likely errors \citep{Hendrycks2017Baseline,Geifman2017Selective}
+and robustness to random noise is related to adversarial robustness \citep{Fawzi2016Robustness,Gilmer2019Noise}, but
+whether such quantities of the deployed model rank the answers that a transferred attack will flip has not been tested.
+
+A first-order view of a transferred flip shows why a target-only screen can work (Fig.~\ref{fig:intro}). An answer flips
+when its decision margin is smaller than the product of the target's local sensitivity, the strength of the
+perturbation that survives the target's resizing and the alignment between the perturbation and the target's sensitive
+directions. Only the alignment depends on the unknown source. The margin and the sensitivity can be measured on the
+deployed model alone, before any attack.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_introduction.pdf}
+  \caption{Problem and approach. (a) A perturbation crafted on an open source VLM flips the answers of a hidden target
+  for some images and questions and not for others. (b) Source-side predictors score the attacker's model, which the
+  defender does not know. (c) TFS queries only the deployed model, ranks question--image pairs by fragility and freezes
+  its settings on calibration images.}
+  \label{fig:intro}
+\end{figure*}
+
+We propose target-fragility screening (TFS), which ranks the question--image pairs of a deployed VLM by transfer risk
+from two scores of that model: the margin score (MS), its clean decision margin from one query with output scores, and
+the noise-probe score (NP), its answer flip rate under random sign noise at the expected budget, from black-box queries.
+The budget, the margin statistic and the direction of each score are selected on calibration images and written to a
+hashed write-once file before any screened image is attacked. On yes/no questions about EarthVQA scenes, with six VLMs
+from three vision-encoder families and two attack families, both scores outperformed the best of six trivial baselines
+in about half of the $24$ cross-encoder pairs, whereas spectral summaries of the attacker's encoder did so in none
+(Fig.~\ref{fig:introdata}). The margin score also carried over to held-out models, including remote sensing VLMs, and
+reviewing the $20\%$ of question--image pairs ranked riskiest found about half of the transferred flips.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.62\linewidth]{figures/fig_intro_data.pdf}
+  \caption{Comparison of TFS with the source-side spectral predictor (SSP): share of model pairs in which each score
+  outperforms the calibration-selected best trivial baseline (EarthVQA and held-out targets: superior after Holm
+  correction; RSVQA-LR: lower $95\%$ bound of the gain above zero; SSP was not computed for the held-out targets).
+  Numbers above the bars give the counts; numbers from Tables~\ref{tab:main} and~\ref{tab:heldout}.}
+  \label{fig:introdata}
+\end{figure}
+
+The contributions of this article are as follows.
+\begin{itemize}
+  \item We propose TFS, a pre-attack and source-agnostic screen that ranks the question--image pairs of a deployed VLM
+  by transfer risk from its clean margin and its response to budget-matched sign noise, with all settings calibrated
+  and frozen by hash before screening (Algorithm~\ref{alg:tfs}).
+  \item In a comparison frozen before evaluation, TFS outperforms the best trivial baseline in about half of $24$
+  cross-encoder pairs on EarthVQA, where source-side spectral predictors do so in none; the result holds without
+  near-chance targets, against an answer-polarity baseline, on geographically separated Sentinel-2 tiles, at $4/255$,
+  without labels and, for the margin score, on held-out general and remote sensing VLMs.
+  \item From an analysis of why the screen works, we derive a resolution-matched noise probe (NP-R), which draws the
+  noise on the target's input grid because the target's resizing averages native-resolution noise out, and which gives
+  the strongest black-box score. The same analysis shows that TFS captures the source-independent fragility of the
+  deployed model, which dominates cross-encoder transfer, misses the adversarial alignment that dominates same-encoder
+  and transfer-enhanced attacks, and ranks urban scenes better than rural ones.
+\end{itemize}

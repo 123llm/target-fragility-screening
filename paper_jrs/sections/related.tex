@@ -1,0 +1,55 @@
+% ============================================================================================================
+% II. Related Work (three research lines; each ends with the difference to this article)
+% ============================================================================================================
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Remote sensing VQA and vision-language models}
+\label{subsec:rel-vqa}
+
+Deep learning is the standard tool for interpreting remote sensing imagery \citep{Zhu2017DLRS,Yuan2020DLEnvRS}. Remote
+sensing VQA was introduced with RSVQA, built from Sentinel-2 and aerial images with questions generated from
+OpenStreetMap \citep{Lobry2020RSVQA,Lobry2021RSVQABEN}, and task-specific models improved the fusion of image and
+question \citep{Zheng2022MAIN,Yuan2022Curriculum,Bazi2022BiModal}. EarthVQA added relational questions over
+high-resolution urban and rural scenes of the LoveDA dataset \citep{Wang2024EarthVQA,Wang2024EarthVQANet}, and the
+robustness of RSVQA models to the wording of questions has been studied \citep{Zhao2025RobustRSVQA}. Contrastive models
+such as RemoteCLIP \citep{Liu2024RemoteCLIP} and GeoRSCLIP \citep{Zhang2024RS5M}, and conversational VLMs such as
+GeoChat \citep{Hu2023GeoChat}, EarthGPT \citep{Zhang2024EarthGPT}, SkyEyeGPT \citep{Zhan2025SkyEyeGPT}, RSGPT
+\citep{Hu2025RSGPT}, LHRS-Bot \citep{Muhtar2024LHRSBot,Li2024LHRSBotNova}, VHM \citep{Pang2025VHM} and EarthDial
+\citep{Soni2025EarthDial}, bring open-ended question answering to Earth observation; VHM is trained with questions about
+absent objects to reduce the tendency to answer yes \citep{Pang2025VHM}. Benchmarks such as VRSBench measure their
+accuracy \citep{Li2024VRSBench,Li2024VLMRSReview}. This line of work measures how well these models answer clean
+questions; TFS measures which of their correct answers an adversary can flip.
+
+\subsection{Adversarial perturbations in remote sensing and transfer to VLMs}
+\label{subsec:rel-adv}
+
+Scene classifiers for remote sensing are vulnerable to imperceptible and universal perturbations
+\citep{Xu2021ThreatRS,Chen2021EmpiricalRS,Xu2022UAERS,Ai2021RSPerturbation}, and attacks have been adapted to
+hyperspectral, SAR and aerial detection models \citep{Xu2021SACNet,Li2021SARAdv,Lian2022AerialPatch}; the security of
+artificial intelligence for geoscience and remote sensing has been reviewed \citep{Xu2023AISecurityRS}, and defences such
+as diffusion-based purification have been proposed \citep{Yu2024DiffusionDefense}. Adversarial examples transfer
+between independently trained networks \citep{Szegedy2014Intriguing,Liu2017Delving,Madry2018PGD}, and momentum, input
+diversity and related optimisers make transfer larger on average
+\citep{Dong2018MIFGSM,Xie2019DIFGSM,Dong2019TIFGSM,Lin2020NISIM,Wang2021VMI,Wu2020SGM,Wang2023BPA}. For VLMs, transfer has
+been shown for perturbations crafted on open models \citep{Zhao2023AttackVLM,Schlarmann2023AdversarialMM,Zhang2024AnyAttack,
+Wang2024InstructTA,Liu2026PRTransfer}, on their shared vision encoders
+\citep{Gao2024BreakVisualPerception,Mei2025VEAttack,Mei2026PAAttack} and on remote sensing VLMs \citep{Fu2026GeoThreat},
+and its size depends strongly on the pair of models \citep{Schlarmann2024RobustCLIP,Schaeffer2024Failures,
+Malik2026Investigating}. These studies report how often an attack transfers on average; TFS predicts, before the attack,
+which question--image pairs of a given deployed model it will flip.
+
+\subsection{Predicting transferability and flagging unreliable answers}
+\label{subsec:rel-pred}
+
+Transferability has been related to the gradient alignment and the complexity of the source model
+\citep{Demontis2019Why}, to source--target similarity \citep{Liang2021Uncovering,Klause2025NetworkSimilarity} and to
+spectral components of features \citep{Zhang2025DISCO}, and adversarial examples can be ranked by their transferability
+with surrogate ensembles that attack them \citep{Levy2024Ranking}. Whether a given example transfers to a specific
+black-box target has been argued to be hard to predict \citep{Katzir2022Who}, and transferability evaluations can be
+unreliable \citep{Mao2022TransferAttacksRevisited,Yu2023ReliableEval}. Independently, the confidence of a model flags its
+likely errors \citep{Hendrycks2017Baseline,Guo2017Calibration,Geifman2017Selective}, and robustness to random noise,
+corruptions and adversarial perturbations are related \citep{Fawzi2016Robustness,Gilmer2019Noise,Cohen2019Smoothing,
+Hendrycks2019Corruptions}. Transferability predictors need the source model or the attacked image, and confidence and
+noise scores have been used to flag clean errors; TFS uses target-side confidence and noise response to rank transfer
+risk before an attack and tests them against a source-side predictor under a frozen protocol.

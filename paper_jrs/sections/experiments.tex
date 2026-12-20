@@ -1,0 +1,424 @@
+% ============================================================================================================
+% IV. Experiments. Frozen: results/S10 (numbers.tex). Post hoc: results/R1 (numbers_r2.tex, numbers_r3.tex,
+% tables/jrs_*.tex). Every post hoc analysis is labelled as such in the text or the caption.
+% ============================================================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Experimental setup}
+\label{subsec:setup}
+
+\subsubsection{Datasets}
+EarthVQA \citep{Wang2024EarthVQA} is the primary dataset. Its images are $1024\times1024$-pixel red--green--blue tiles
+with a ground sampling distance (GSD) of $0.3$\,m from the LoveDA land-cover dataset \citep{Wang2021LoveDA}, which covers
+urban and rural areas of Nanjing, Changzhou and Wuhan, China, with pixel-level masks of seven land-cover classes. We use
+the yes/no questions of the two judging types, basic judging (for example, whether there are buildings) and
+reasoning-based judging (for example, whether there is a road next to water), and, as secondary tasks, the counting,
+area-interval and urban/rural questions. A seeded permutation of the $1669$ validation images is cut into a pilot block
+(the first $300$, excluded from all tests), a calibration split ($300$) and an evaluation split ($1069$; $\jRural{}$
+rural and $\jUrban{}$ urban scenes). To vary the GSD, the first $300$ evaluation images were also box-downsampled by
+factors of $2$ and $4$ ($0.6$ and $1.2$\,m), and the attacks were recomputed on the downsampled images (post hoc).
+
+RSVQA-LR \citep{Lobry2020RSVQA} is the secondary dataset. Its $772$ tiles of $256\times256$ pixels are red--green--blue
+composites of Sentinel-2 imagery at $10$\,m over the Netherlands, with questions generated from OpenStreetMap. Because
+neighbouring tiles share landscape, two tiles conflict if their footprints, enlarged by a buffer of radius $r$,
+intersect; calibration and evaluation sets are unions of whole connected components of the conflict graph, and
+$r=5$\,km gives $118$ calibration and $654$ evaluation tiles with a minimum ground gap of $5.07$\,km. The two datasets
+differ in sensor, GSD (by a factor of about $33$), landscape and continent.
+
+\subsubsection{Target models and attacks}
+The six frozen targets are LLaVA-1.5-7B \citep{Liu2024LLaVA15}, InstructBLIP with Vicuna-7B \citep{Dai2023InstructBLIP},
+BLIP-2 with OPT-2.7B and with FlanT5-XL \citep{Li2023BLIP2}, MiniGPT-v2 \citep{Chen2023MiniGPTv2} and Qwen2-VL-7B-Instruct
+\citep{Wang2024Qwen2VL} (Table~\ref{tab:targets}). They span three vision-encoder families, EVA ViT-g, CLIP ViT-L/14 and
+the Qwen2-VL vision transformer (QwenViT), so that $24$ pairs on EarthVQA are cross-encoder and form the primary set.
+Held-out targets, added after the frozen evaluation, are InternVL2.5-8B \citep{Chen2024InternVL25}, with a fourth encoder
+family; Qwen2.5-VL-7B-Instruct \citep{Bai2025Qwen25VL}, whose redesigned vision transformer succeeds the QwenViT source;
+and the remote sensing VLMs EarthDial-4B \citep{Soni2025EarthDial}, built on an InternVL2 backbone, and VHM-7B
+\citep{Pang2025VHM}, built on LLaVA-1.5 with a CLIP encoder pretrained further on remote sensing images. Language models
+of $7$--$8$ billion parameters are quantised to $4$-bit NF4 with $16$-bit compute to fit one $16$\,GB GPU; vision
+encoders and connectors stay in full precision. Each target uses a fixed yes/no prompt (its chat template, with
+``Answer with yes or no.''), greedy decoding and at most four new tokens; replies are parsed by their first alphabetic
+word.
+
+\begin{table*}[t]
+\centering
+\caption{Target models on the EarthVQA evaluation split. Accuracy: pooled clean accuracy on the evaluation yes/no
+questions (majority answer No: \nMajorityRate). Independence: accuracy of a responder that says yes at the target's yes
+rate independently of the image. Excluded: share of images with fewer than five clean-correct questions. Held-out
+targets were added after the frozen evaluation.}
+\label{tab:targets}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
+\toprule
+Target & Vision encoder (input) & Accuracy & Independence & Yes rate & Excluded & RSVQA-LR acc. \\
+\midrule
+LLaVA-1.5 & CLIP ViT-L/14 ($336^2$) & 0.687 & 0.489 & 0.549 & 0.002 & 0.629 \\
+InstructBLIP & EVA ViT-g ($224^2$) & 0.616 & 0.463 & 0.659 & 0.008 & 0.604 \\
+BLIP-2 OPT & EVA ViT-g ($224^2$) & 0.408 & 0.485 & 0.565 & 0.265 & 0.590 \\
+BLIP-2 T5 & EVA ViT-g ($224^2$) & 0.671 & 0.542 & 0.321 & 0.008 & 0.568 \\
+MiniGPT-v2 & EVA ViT-g ($448^2$) & 0.736 & 0.531 & 0.368 & 0.001 & 0.605 \\
+Qwen2-VL & QwenViT ($448^2$) & 0.734 & 0.501 & 0.497 & 0.001 & 0.649 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Held-out targets}} \\
+InternVL2.5 & InternViT-300M ($448^2$) & 0.696 & 0.487 & 0.554 & 0.001 & 0.694$^{a}$ \\
+Qwen2.5-VL & Qwen2.5 ViT ($448^2$) & 0.778 & 0.519 & 0.417 & 0.000 & 0.663$^{a}$ \\
+EarthDial & InternViT-300M ($448^2$) & 0.550 & 0.429 & 0.807 & 0.019 & 0.943$^{a}$ \\
+VHM & CLIP ViT-L/14 ($336^2$) & 0.779 & 0.531 & 0.365 & 0.000 & 0.800$^{a}$ \\
+\bottomrule
+\end{tabular*}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize $^{a}$ First $300$ RSVQA-LR evaluation tiles.}
+\end{table*}
+
+All attacks use projected gradient descent with the gradient sign \citep{Madry2018PGD}: $20$ steps of size $\epsilon/4$
+from a uniform start, projection onto the $\epsilon$-ball and $[0,1]$ after every step, and rounding to the 8-bit grid.
+The resizing, cropping and normalisation of each model are implemented as differentiable tensor operations that match
+the models' own preprocessing to within $2\times10^{-5}$ 8-bit levels, and attacked images are saved as 8-bit files and
+read by every target through its own preprocessing. The encoder-level attack follows VEAttack \citep{Mei2025VEAttack}:
+its source is a vision encoder, and it minimises the mean cosine similarity between the $N$ visual tokens of the
+perturbed and the clean image,
+\begin{equation}
+  \mathcal L_{\mathrm{enc}}(\tilde x)=\frac1N\sum_{n=1}^N\cos\!\left(h_s(\tilde x)_n,\,h_s(x)_n\right),
+  \label{eq:lenc}
+\end{equation}
+without any knowledge of the questions. The end-to-end attack follows the untargeted loss of Robust CLIP
+\citep{Schlarmann2024RobustCLIP}: its source is one VLM per encoder family (BLIP-2 OPT, LLaVA, Qwen2-VL), and it maximises
+the mean cross-entropy of the correct first answer token over the design questions,
+\begin{equation}
+  \mathcal L_{\mathrm{e2e}}(\tilde x)=\frac{1}{|Q_{\mathrm d}(x)|}\sum_{q\in Q_{\mathrm d}(x)}
+  -\log \pi_s\!\left(\tau(q)\mid\tilde x,q\right),
+  \label{eq:le2e}
+\end{equation}
+where $\tau(q)$ is the surface form of the correct answer with the highest clean score. Since design and evaluation
+questions are disjoint, the outcome measures transfer to unseen questions even for the source model itself. Post hoc, the
+encoder-level attack was repeated with momentum \citep{Dong2018MIFGSM} and input diversity \citep{Xie2019DIFGSM} (MI-DI)
+on the first $300$ evaluation images, for each encoder and for the three two-encoder ensembles.
+
+\subsubsection{Compared predictors and baselines}
+The source-side spectral predictor (SSP) summarises the spectral sensitivity of the source encoder
+\citep{Zhang2025DISCO}: with the pooled feature $f_s(x)$ and its Jacobian $J_s$ with respect to the original pixels, its
+variants are $\sigma_{\max}(J_s)$, the whitened $\sigma_{\max}(P_sJ_s)$ and $\|J_s\|_F$, computed exactly from the Gram
+matrix $J_sJ_s^\top$ (Section~\ref{S-sec:gram} of the Supplementary Materials). Six trivial baselines complete the frozen
+comparison: the standard deviation and the Laplacian energy of the grey-level image; the source feature norm, the
+$\ell_1$ norm of the gradient of the squared feature norm and the token drift of the source under sign noise; and the
+clean accuracy $|C_t(x)|/|Q_{\mathrm e}(x)|$. For each pair, the calibration split selects the best baseline
+$b^\ast_p=\arg\max_b|\rho_S(b,y_p)|$. Because Yes answers flip more often than No answers, a seventh baseline added
+post hoc is the share of Yes among the correct answers of an image, which measures answer polarity. At the question
+level, TFS is compared with three trivial rankings: the correct answer being Yes, the calibration flip rate of the
+question type, and the calibration flip rate of the combination of question type and answer. Post hoc, TFS was also
+compared with the mean two-class confidence and the mean binary entropy of the correct answers, which are standard
+detectors of likely errors \citep{Hendrycks2017Baseline,Geifman2017Selective}, and with a question-type prior; the rank
+average of MS and NP and NP-R serve as ablations of TFS. Table~\ref{S-tab:access} lists the information, target
+access and cost of every quantity.
+
+\subsubsection{Protocol and statistics}
+On the evaluation split the test statistic is the gain
+\begin{equation}
+  g_{f,p}=\left|\rho_S\!\left(f^\ast_p,y_p\right)\right|-\left|\rho_S\!\left(b^\ast_p,y_p\right)\right|,
+  \label{eq:gain}
+\end{equation}
+with a $95\%$ percentile interval $[L,U]$ from $2000$ image-bootstrap replicates. With the margin $\delta=0.10$, a pair
+shows \emph{no increment} if $U<\delta$ \citep{Lakens2017Equivalence}, is \emph{superior} if $L>0$ and the Holm-adjusted
+one-sided bootstrap $p$-value over the $72$ SSP, MS and NP tests is below $0.05$, and is \emph{inconclusive} otherwise.
+The protocol, frozen and hashed before the evaluation, states its hypothesis N1 as a null claim: a predictor family shows
+no detectable increment if at least half of the reliable pairs are no increment and no pair is superior. Two checks
+qualify the outcome: N2 asks whether the drift of the target's own encoder features explains its flips, and N3 tests
+reproducibility across attack seeds and question halves; pairs with an upper reliability bound below $0.30$ are flagged.
+The statistical unit is the image (for RSVQA-LR, the connected component of tiles), and the $24$ pairs, which share
+targets, are reported individually and not pooled. Before the evaluation, a synthetic run classified a planted
+informative predictor as superior and a pure-noise predictor as no increment in all $24$ pairs.
+
+Only the N1, N2 and N3 tests on EarthVQA and RSVQA-LR at the frozen budget, with the six frozen targets, are frozen
+claims. Everything else, namely the held-out targets, the second budget, the label-free version, the polarity and
+question-level baselines, the confidence-based detectors, the ablations, the GSD variants, the same-encoder tests and the mechanism
+analyses, was defined after the frozen evaluation and is post hoc; post hoc tests use the same decision rule with a Holm
+correction within each analysis, or report intervals without multiplicity correction where stated. For operational use
+we report the capture curve: the share of all transferred flips of a pair that falls in the top fraction $k$ of images,
+or of question--image pairs, ranked by a score; a random order captures $k$. The mechanism analyses use matched
+surrogates of every attack perturbation, computed with the iterative amplitude-adjusted Fourier transform
+\citep{Schreiber1996Surrogate}, which keep the norms, the per-channel value histogram and the power spectrum of the
+perturbation and randomise its spatial phases; in terms of (\ref{eq:firstorder}), a surrogate keeps the effective
+strength and destroys the adversarial alignment (Section~\ref{S-sec:analysis}).
+
+\subsubsection{Implementation details}
+All queries and attacks ran on one RTX 4080 GPU ($16$\,GB). The calibration grid is $\mathcal E=\{1,2,4,8,12,16\}/255$,
+the screening budget is selected by the rule of Section~\ref{subsec:calib}, and NP uses $K=1$ draw with a fixed seed.
+New queries reproduced every archived answer on $12$ re-queried images per target. Further details, including the cost
+of the exact Gram matrices of SSP, are given in Section~\ref{S-sec:impl} of the Supplementary Materials.
+
+\subsection{Comparison with existing predictors}
+\label{subsec:main}
+
+\subsubsection{Frozen comparison}
+All six targets passed the health rule on the calibration split. The share of pairs with a mean calibration flip rate of
+at least $0.10$ grew from $0$ at $1/255$ and $2/255$ to $0.167$, $0.333$, $0.625$ and $0.708$ at $4$, $8$, $12$ and
+$16/255$ (Fig.~\ref{S-fig:calib}); no budget reached the required $75\%$, so $\epsilon^\ast=16/255$, the largest budget
+of the grid. Both TFS scores improved on the best trivial baseline in about half of the cross-encoder pairs, and the
+source-side predictor in none (Table~\ref{tab:main}, first row, and Fig.~\ref{fig:n1}). MS was superior in
+\nSupThree{} and NP in \nSupFour{} of the $24$ pairs, and only \nUnflNoIncThree{} and \nUnflNoIncFour{} of the
+\nUnflThree{} reliable pairs were no increment, so the frozen null claim N1 is withdrawn for both scores. The selected
+margin statistic correlated with the flip rate with $|\rho_S|$ between $0.157$ and $0.370$ (median \jFzFThreeRho), the
+noise flip rate with $\rho_S$ between $0.152$ and $0.471$ (median \jFzFFourRho), and the partial correlations given the
+baseline excluded zero in all $24$ pairs for both scores. SSP did not outperform the baseline in any pair:
+$|\rho_S(f^\ast_p,y_p)|\le0.154$ in every pair, and its spectral summaries were rank-collinear with the source-gradient
+norm, itself one of the baselines (Table~\ref{S-tab:f1collin}). With the direction of every score and baseline fixed on
+the calibration split, as Algorithm~\ref{alg:tfs} does, the signed gain gives the same picture (MS \nSignedSupThree{}, NP
+\nSignedSupFour{} and SSP \nSignedSupOne{} superior pairs; Table~\ref{S-tab:signed}).
+
+\begin{table*}[t]
+\centering
+\caption{TFS against the source-side spectral predictor (SSP) and the calibration-selected best trivial baseline. S / N
+/ I: number of pairs that are superior, no increment and inconclusive (margin $\delta=0.10$; Holm correction within each
+row). Only the first row is the frozen comparison; the other rows are post hoc. Cross-encoder pairs unless stated.}
+\label{tab:main}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\tablebody{tables/jrs_main.tex}
+\end{tabular*}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize $^{a}$ Outcome: change of the clean answer; scores use the clean answer instead of the
+label; baseline and margin statistic re-selected on the calibration split. $^{b}$ Share of Yes among the correct
+answers added to the baselines before the calibration selection. $^{c}$ Budget, baseline and margin statistic selected
+at $4/255$ on the calibration split; noise probe at $4/255$. $^{d}$ Same selections and test restricted to images with
+at least one flip. $^{e}$ Number of encoder-level pairs whose gain interval has a positive lower bound (no
+multiplicity correction).}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/n1_forest.pdf}
+\caption{Frozen comparison N1 on EarthVQA at $16/255$. Gain of the selected score over the calibration-selected
+baseline with $95\%$ image-bootstrap intervals for the $24$ cross-encoder pairs. Solid line: $g=0$; dashed line: the
+margin $\delta=0.10$. Marker shape gives the frozen verdict after the Holm correction; shaded rows are pairs flagged as
+unreliable by N3.}
+\label{fig:n1}
+\end{figure*}
+
+\subsubsection{Robustness of the comparison}
+The result did not rest on the two near-chance targets: without InstructBLIP and BLIP-2 OPT, which do not exceed the
+majority rate, MS was superior in \jNcFThreeS{} and NP in \jNcFFourS{} of the remaining $16$ pairs, and SSP was no
+increment in all $16$ (Table~\ref{tab:main}). It did not need answer labels: in the label-free version, MS was superior in \jLfSThree{} and NP in \jLfSFour{} pairs
+(median $|\rho_S|$ \jLfRhoThree{} and \jLfRhoFour, against \jLfRhoB{} for the best baseline).
+
+Answer polarity does not explain the scores. The share of Yes among the correct answers of an image correlated with the
+flip rate (median $|\rho_S|$ \kPolRhoYes) and was selected as the best baseline in \kPolNYes{} of the $24$ pairs. With
+it added to the baselines, MS and NP remained superior in \kPolSThree{} and \kPolSFour{} pairs, and their partial
+correlations with the flip rate given the Yes share (median $|\rho_S|$ \kPolPartThree{} and \kPolPartFour) were almost
+unchanged from the raw correlations (\kPolRhoThree{} and \kPolRhoFour).
+
+At $4/255$, a budget at which the perturbations are hard to see at the native resolution, the cross-encoder attacks
+flipped a median of \jEpsFlip{} of the clean-correct answers (\jEpsFlipLo--\jEpsFlipHi), and \kTieZeroLo--\kTieZeroHi{}
+of the images (median \kTieZero) had no flip at all. With budget, baseline and margin statistic re-selected on the
+calibration split at this budget, MS was superior in \jEpsSThree{} and NP in \jEpsSFour{} of the $24$ pairs, with median
+$|\rho_S|$ of \jEpsRhoThree{} and \jEpsRhoFour{} against \jEpsRhoB{} for the best baseline. The many tied zeros shape
+this result. Both scores separated the images with at least one flip from those without (median AUROC \kTieAucThree{}
+for MS and \kTieAucFour{} for NP, against \kTieAucB{} for the best baseline), but among the images with at least one
+flip, neither was superior in any pair (no increment in \kTiePosNThree{} and \kTiePosNFour{} of \kTiePosPairs{} pairs).
+At small budgets, TFS therefore indicates which images will be affected at all rather than how many of their answers
+will flip.
+
+On the $654$ geographically separated RSVQA-LR evaluation tiles, which come from another sensor, resolution and
+continent, the lower bound of the gain was above zero for NP in all $12$ encoder-level pairs and for MS in $8$, and for
+no SSP variant (Table~\ref{tab:main}; Fig.~\ref{S-fig:rsvqa}). The evaluation tiles form \nRsComp{} geographic
+components, and leaving out the largest, which holds \nRsLargestShare{} of the tiles, changed the classification of
+\nRsChanged{} of the $36$ pair--family combinations.
+
+\subsubsection{Held-out targets and remote sensing VLMs}
+Table~\ref{tab:heldout} applies the frozen procedure, with selections made on the calibration split of each new target,
+to models that played no part in any design decision. Over the \jHeldPairs{} pairs of InternVL2.5, Qwen2.5-VL,
+EarthDial and VHM, MS was superior to the best trivial baseline in \jHeldSThree, the frozen NP in \jHeldSFour{} and NP-R in
+\jHeldSLf; with the polarity baseline added, MS remained superior in \kPolHeldSThree. On InternVL2.5, whose encoder
+belongs to none of the three families, MS was superior in \nIvSupThree{} of $6$ pairs, whereas the frozen NP was
+superior in none. On Qwen2.5-VL, MS was superior in \jQfSThree{}, NP in \jQfSFour{} and NP-R in all \jQfSLf{} of $6$
+pairs.
+
+The remote sensing VLM EarthDial answered only \jEdAcc{} of the EarthVQA evaluation questions correctly, below the
+majority rate, because it answered yes to \jEdYes{} of them. Its authors' single-word answer instruction did not change
+this on the first $100$ calibration images (accuracy \kEdSwAcc, yes rate \kEdSwYes), and neither did GeoChat's
+instruction for GeoChat (\kGcSwAcc{} and \kGcSwYes; Section~\ref{S-sec:geochat}). On EarthDial, MS was nevertheless
+superior in all \jEdSThree{} pairs (median $|\rho_S|$ \jEdRhoThree), whereas the frozen NP was superior in
+\jEdSFour{} and NP-R in \jEdSLf; a single noise draw changed too few of its answers to rank them (median flip rate
+\jEdRand). Because the Yes share is a strong baseline for a yes-biased target (median $|\rho_S|$ \kPolEdRhoYes), MS
+remained superior in \kPolEdSThree{} of the $6$ pairs once it was added.
+On the first $300$ RSVQA-LR evaluation tiles, EarthDial answered \kRqEdAcc{} of the questions correctly, far more than
+any other target (Table~\ref{tab:targets}), which suggests that questions of this kind were part of its instruction
+tuning. The encoder-level attacks flipped \kRqEdFlipLo--\kRqEdFlipHi{} of its correct answers, no more than the
+sign-noise probe (\kRqEdRand), and NP was superior in all \kRqEdSFour{} pairs (median $|\rho_S|$ \kRqEdRhoFour), whereas
+MS was inconclusive in all \kRqEdIThree{} (Table~\ref{S-tab:rsqa}).
+
+VHM, trained with questions about absent objects, was not biased towards yes: it answered \jVhAcc{} of the EarthVQA
+evaluation questions correctly with a yes rate of \jVhYes. MS was superior in \jVhSThree{} of its $6$ pairs (median
+$|\rho_S|$ \jVhRhoThree), NP in \jVhSFour{} and NP-R in \jVhSLf; with the polarity baseline added, MS and NP remained
+superior in \kPolVhSThree{} and \kPolVhSFour. VHM's encoder starts from the CLIP ViT-L/14 checkpoint of LLaVA-1.5, so
+the CLIP and LLaVA sources are close to same-encoder pairs. They flipped the most answers (up to \jVhFlipHi), and they
+are the two pairs in which NP gave no increment, as in the same-encoder tests (Section~\ref{subsec:mechanism}); MS was
+superior in both. On the first $300$ RSVQA-LR evaluation tiles (accuracy \kRqVhAcc), MS was superior in
+\kRqVhSThree{} and NP in \kRqVhSFour{} of the $3$ encoder-level pairs (Table~\ref{S-tab:rsqa}).
+
+\begin{table*}[t]
+\centering
+\caption{Held-out targets (post hoc; selections on each target's calibration split, frozen decision rules, Holm
+correction within each target). Flip rate: range over the six cross-encoder sources at $16/255$; random: median flip
+rate under the sign-noise probe. S / N / I as in Table~\ref{tab:main}.}
+\label{tab:heldout}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccccc@{}}
+\tablebody{tables/jrs_heldout.tex}
+\end{tabular*}
+\end{table*}
+
+\subsubsection{Comparison with confidence-based error detectors}
+The margin score is a confidence score of the deployed model, and the standard confidence-based detectors of likely
+errors rank the flips about as well (Table~\ref{tab:alt}). The mean two-class confidence of the correct answer, a smooth transform of the margins, reached a
+median $|\rho_S|$ of \jAltRhoConf{} and a positive lower gain bound in \jAltLConf{} of $24$ pairs, against
+\jFzFThreeRho{} and \jFzFThreeLpos{} for MS; the mean entropy did slightly worse. A question-type prior learned on the
+calibration flips was weak (\jAltRhoPrior). These detectors need the same clean query as MS; the noise probe is the
+part of TFS that works from answers alone.
+
+\begin{table}[t]
+\centering
+\caption{Target-side scores on the $24$ cross-encoder pairs of EarthVQA at $16/255$: median absolute rank correlation
+with the flip rate and number of pairs whose gain over the calibration-selected baseline has a positive $95\%$ lower
+bound (no multiplicity correction). Scores below the line were added post hoc.}
+\label{tab:alt}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llcc@{}}
+\tablebody{tables/jrs_alt.tex}
+\end{tabular*}
+
+\smallskip
+\parbox{\columnwidth}{\footnotesize $^{a}$ Mean over the clean-correct questions of the two-class softmax of the margin,
+and of its binary entropy. $^{b}$ Mean calibration flip rate of the question types of the image. $^{c}$ One sign per
+pixel of the target's input grid, upsampled to the native resolution.}
+\end{table}
+
+\subsection{Ablation and analysis}
+\label{subsec:analysis}
+
+\subsubsection{Ablation of the screen}
+\label{subsec:ablation}
+Three design choices of TFS were varied after the frozen evaluation, on the $24$ cross-encoder pairs of EarthVQA at
+$16/255$ (Tables~\ref{tab:main} and~\ref{tab:alt}). The per-pair choice of the margin statistic was not needed: with one
+statistic for all pairs, the median margin was superior in \jFixMedS{} and the minimum margin in \jFixMinS{} pairs,
+against \nSupThree{} for the calibrated choice. Combining the two scores helped: their rank average reached a median
+$|\rho_S|$ of \jAltRhoRank{} and a positive lower gain bound in \jAltLRank{} pairs, against \jFzFThreeRho{} and
+\jFzFThreeLpos{} for MS and \jFzFFourRho{} and \jFzFFourLpos{} for NP, so the two scores measure partly different
+aspects of the target's fragility. The resolution of the noise mattered most. Sign noise drawn at the native resolution
+is largely averaged out by the target's resizing (Section~\ref{subsec:mechanism}); drawing it on the target's input
+grid (NP-R) raised the probe's flip rate by a median factor of \jLfRandRatio{} and gave the strongest single score, a
+median $|\rho_S|$ of \jAltRhoLf{} and a positive lower gain bound in \jAltLLf{} of the $24$ pairs, from black-box
+queries only. On the held-out targets NP-R was superior in \jHeldSLf{} and NP in \jHeldSFour{} of \jHeldPairs{} pairs
+(Table~\ref{tab:heldout}).
+
+\subsubsection{Question-level screening}
+Transfer risk varies more between the questions of an image than between images: the flips of different questions about
+the same image were only weakly correlated (intra-image correlation \nIccLo--\nIccHi). At the image level, the $20\%$ of
+images ranked riskiest by MS or NP contained a median of \jCapTwentyThree{} and \jCapTwentyFour{} of all transferred
+flips, against \jCapTwentyB{} for the best baseline and $0.20$ for a random order (Fig.~\ref{fig:capture}a). At the
+level of question--image pairs, where \jQBaseLo--\jQBaseHi{} of the clean-correct answers flipped, reviewing the $20\%$
+of pairs with the smallest clean margin captured \kQMarginCap{} of the flips, and reviewing first the answers that
+flipped under one noise query and then the rest by margin captured \kQRtmCap{} (Fig.~\ref{fig:capture}b). The strongest
+trivial ranking was in \kQTypeAnsBest{} of $24$ pairs the calibration flip rate of the combination of question type and
+answer, which captured \kQTrivCap{} (median AUROC \kQTrivAuc); a Yes answer alone captured \kQYesCap. The margin ranking
+reached a median AUROC of \kQMarginAuc{} (median $95\%$ half-width \kQMarginAucHalf), and its AUROC exceeded that of the
+best trivial ranking with an image-bootstrap interval above zero in \kQMarginAucN{} of the $24$ pairs; the combined
+ranking captured more flips than the best trivial ranking in \kQRtmCapN{} pairs. For a service that can check one answer
+in five, a target-only screen thus finds about half of the answers that an unknown transfer attack would flip.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/capture.pdf}
+\caption{Share of the transferred flips captured when a given share of (a) images or (b) question--image pairs is
+reviewed in the order of a score (median over the $24$ cross-encoder pairs, EarthVQA, $16/255$). Shaded bands:
+interquartile range over pairs for the rank average and the baseline. Dotted line: random order. The vertical line marks
+a review budget of $20\%$.}
+\label{fig:capture}
+\end{figure*}
+
+\subsubsection{Remote sensing factors}
+Urban scenes were more fragile than rural ones: the mean flip rate of urban images exceeded that of rural images in
+\jUrbanPos{} of the $24$ pairs, with an interval above zero in \jUrbanSig{} (median difference \jUrbanDiff), and both
+scores ranked the urban images better (median $|\rho_S|$ of MS \jRhoThreeUrban{} in urban against \jRhoThreeRural{} in
+rural scenes; NP \jRhoFourUrban{} against \jRhoFourRural; Fig.~\ref{fig:rs}a,b). Land-cover composition taken from the
+masks was only weakly related to the flip rate: the median $\rho_S$ with the entropy of the class distribution was
+\jLcEntropy, with the number of classes \jLcClasses, and with the numbers of building and road objects \jLcBuilding{} and
+\jLcRoad. Basic judging questions flipped more often than reasoning-based ones (median \jFlipBasic{} against
+\jFlipReason), but the clean margin ranked the flips of reasoning-based questions better (AUROC \jAucReason{} against
+\jAucBasic; Fig.~\ref{fig:rs}c). The screen did not carry over to other question kinds: on the counting, area-interval
+and urban/rural questions of the same images, the encoder-level attacks flipped \jSecFlipLo--\jSecFlipHi{} of the
+clean-correct answers, but the yes/no scores were essentially unrelated to these flips (median $\rho_S$
+\jSecRhoThree{} and \jSecRhoFour{} over \jSecPairs{} pairs; Fig.~\ref{fig:rs}d).
+
+A coarser GSD mainly strengthened the noise probe (Table~\ref{S-tab:gsd}). On the first $300$ evaluation images
+downsampled to $0.6$ and $1.2$\,m, with the encoder-level attacks recomputed on the downsampled images, the median flip
+rate of the $12$ cross-encoder pairs rose from \kGsdOneFlip{} at $0.3$\,m to \kGsdFourFlip{} at $1.2$\,m, and that of
+the sign-noise probe from \kGsdOneRand{} to \kGsdFourRand. The median $|\rho_S|$ of NP rose from \kGsdOneFour{} to
+\kGsdFourFour, whereas that of MS stayed between \kGsdOneThree{} and \kGsdTwoThree{} and those of pixel statistics and
+clean accuracy stayed at or below \kGsdOneLap. At $1.2$\,m the $256$-pixel image is close to or smaller than every
+model input, so downsampling no longer averages most of the noise out (Section~\ref{subsec:scores}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rsfactors.pdf}
+\caption{Remote sensing factors (post hoc; EarthVQA evaluation split, $16/255$, cross-encoder pairs). (a) Mean flip rate
+of each pair on rural and urban scenes; filled circles: the $95\%$ interval of the difference is above zero. (b)
+Absolute rank correlation of the TFS scores with the flip rate within rural and urban scenes. (c) Median AUROC of the
+negative clean margin for the flips of basic and reasoning-based judging questions. (d) Rank correlation of the yes/no
+scores and of the yes/no flip rate with the flip rate of the counting, area-interval and urban/rural questions of the
+same images (encoder-level pairs; bars: medians).}
+\label{fig:rs}
+\end{figure*}
+
+\subsubsection{Mechanism and boundary of the screen}
+\label{subsec:mechanism}
+Every target first downsamples the $1024^2$ EarthVQA image, and this removes most of the sign noise of the probe: its
+root-mean-square value falls from $16$ levels to \nRmsRandFourFourEight{} at $448^2$ and \nRmsRandTwoTwoFour{} at
+$224^2$, whereas the smoother attack perturbations keep \nEnergyTwoTwoFourQwen--\nEnergyTwoTwoFourEva{} of their energy
+at $224^2$ (Fig.~\ref{fig:controls}a). The matched surrogates, which keep the strength and spectrum of each attack
+perturbation but not its spatial structure, flipped a large share of the answers that the cross-encoder attacks flipped
+(Fig.~\ref{fig:controls}b): the ratio $y_{\mathrm{sur}}/y$ ranged from \nSurShareLo{} to \nSurShareHi, with a median of
+\nSurShareMedian. NP correlated with the surrogate flip rate ($\rho_S$ \nFfourSurLo--\nFfourSurHi) but not positively with
+the excess of the attack over its surrogate (\nFfourExLo{} to \nFfourExHi), and MS was likewise unrelated to the excess
+(Fig.~\ref{fig:controls}c). A variance decomposition agrees: the image component of the cross-encoder flip rates, shared
+by all sources, accounted for \nShareImgLo--\nShareImgHi{} of the variance, and the source-specific component, the only
+part that could reflect the alignment, for \nShareSrcLo--\nShareSrcHi{} (Table~\ref{S-tab:decomp}). In terms of
+(\ref{eq:firstorder}), the two scores measure the target's margin and sensitivity, which the attack and its surrogate
+share, and not the source-specific alignment.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/controls.pdf}
+\caption{Matched controls (post hoc; first $600$ EarthVQA evaluation images, end-to-end attacks first $300$). (a)
+Root-mean-square value of the perturbation that reaches the model input after resizing of the $1024^2$ image, for the
+encoder-level attacks (solid), their matched surrogates (dotted) and the sign-noise probe. (b) Mean flip rate of each
+cross-encoder pair under the attack and under its surrogate (circles: encoder-level; triangles: end-to-end); the
+diagonal marks no adversarial excess. (c) Rank correlation of the three-draw noise-probe score NP with the surrogate
+flip rate and with the excess of the attack over its surrogate.}
+\label{fig:controls}
+\end{figure*}
+
+The alignment dominates when the attacker uses the target's own encoder family. Same-encoder transfer was larger than
+cross-encoder transfer for every target except MiniGPT-v2, by $+0.116$ (Qwen2-VL) to $+0.396$ (InstructBLIP;
+Fig.~\ref{fig:d1}), and for same-encoder pairs the excess of the attack over its surrogate was \nSameExSurLo{} to
+\nSameExSurHi. In the \kSePairs{} same-encoder pairs, with selections on the calibration split and the frozen decision
+rule (post hoc), MS was superior in \kSeSThree{} and NP in \kSeSFour{}, and no increment in \kSeNThree{} and
+\kSeNFour{} pairs (median $|\rho_S|$ \kSeRhoThree{} and \kSeRhoFour{} against \kSeRhoB{} for the best baseline); the
+superior pairs included both MiniGPT-v2 pairs, whose $448^2$ input differs from the $224^2$ input of its EVA source.
+Querying Qwen2-VL at fixed $224^2$, $448^2$ and $672^2$ inputs confirmed that a mismatch in input geometry removes most of
+the same-encoder advantage (Table~\ref{S-tab:resolution}). Transfer-enhanced attacks also add alignment: MI-DI raised the
+flip rate in all \nMiCross{} cross-encoder pairs (median \nMiGainMedian), and the correlation of NP with the flips
+weakened from a median of \nMiRhoPgdMedian{} under PGD to \nMiRhoMiMedian{} (Table~\ref{S-tab:enhanced}). TFS thus
+screens cross-encoder transfer attacks of the tested strength and does not screen attacks from the deployed model's own
+encoder family.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/d1_heatmap.pdf}
+\caption{Mean image-level flip rate of every source--target combination on the EarthVQA evaluation split at $16/255$ and
+$4/255$. Outlined cells: source and target share a vision encoder; for the end-to-end attack these include the source
+VLM itself, attacked on design questions and evaluated on disjoint questions. All image-bootstrap intervals have
+half-widths below $0.02$.}
+\label{fig:d1}
+\end{figure*}

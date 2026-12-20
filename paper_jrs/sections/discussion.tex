@@ -1,0 +1,38 @@
+% ============================================================================================================
+% V. Discussion (no subsections; about 400 words, at most 450)
+% ============================================================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+The results locate most of the predictable transfer risk in the deployed model. Strength-matched surrogates reproduced
+much of the cross-encoder flips, the image component shared by all sources dominated the reproducible variance, and
+both scores followed the surrogates' flips and not the attacks' excess. This reconciles ranking examples by
+transferability \citep{Levy2024Ranking} with the difficulty of predicting transfer to a specific target
+\citep{Katzir2022Who}: the ranking mostly reflects the target's fragility, whereas whether a given source transfers to
+it remains hard to predict without that source.
+
+For remote sensing services this suggests a concrete procedure. A provider can calibrate TFS once on labelled images of
+its own domain, at its deployed precision, and route answers with a small margin, or answers that change under one noise
+query, to an analyst or a second model; reviewing one answer in five captured about half of the transferred flips.
+Where output scores are available, MS is the more dependable score, because it carried over to held-out families and
+remote sensing VLMs; where only answers are available, the noise should be drawn at the resolution of the model input
+and averaged over several draws. The screen must be calibrated for each question kind, and urban scenes deserve more
+attention than rural ones.
+
+TFS has a clear boundary. It does not see the alignment between a source and the target, which dominated same-encoder
+pairs and grew under momentum and input diversity. An adaptive attacker who knows the screen could prefer images and
+questions with large margins or optimise against the noise probe; we did not test such attacks. Because most remote
+sensing VLMs reuse public encoders \citep{Liu2024RemoteCLIP,Hu2023GeoChat,Soni2025EarthDial}, a deployment should also be
+evaluated against transfer from its own encoder family and should keep robustness measures such as adversarial
+fine-tuning or input purification \citep{Schlarmann2024RobustCLIP,Yu2024DiffusionDefense}; TFS ranks risk and does not
+remove it.
+
+The evidence has limits. The frozen comparison ran at $16/255$, where perturbations are often visible; at $4/255$ the
+scores mainly separated images with and without flips, and all analyses beyond the frozen tests are post hoc. The
+protocol was hashed internally rather than registered publicly. Several targets, including two remote sensing VLMs
+with their authors' prompts, did not exceed the majority rate on EarthVQA, most targets were quantised, and the six
+frozen targets span three encoder families, so pairs are not independent replications. The data are optical
+red--green--blue imagery over China and the Netherlands, with yes/no questions and untargeted digital perturbations;
+multispectral, hyperspectral and SAR inputs \citep{Xu2021SACNet,Li2021SARAdv}, targeted and physical attacks
+\citep{Fu2026GeoThreat,Lian2022AerialPatch} and proprietary services remain open. The study serves the robustness
+assessment of civil systems and introduces no new attack.

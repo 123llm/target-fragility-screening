@@ -1,5 +1,5 @@
 #!/bin/bash
-# Health watcher for a running job (one event line per finding).
+# Health watcher for a running job (one event line per finding; used by the agent's Monitor).
 #   bash scripts/watch_job.sh <log1> [<log2> ...]
 # Emits: stage/result lines and error signatures from the logs; VRAM near full with low power (sysmem
 # fallback); no python job alive; a log quiet for > STALL_MIN minutes.

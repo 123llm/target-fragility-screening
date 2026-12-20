@@ -1,5 +1,5 @@
 #!/bin/bash
-# Silent while a pipeline is healthy; exits on the first anomaly or at the end.
+# Silent while a pipeline is healthy; exits (one notification for the agent) on the first anomaly or at the end.
 #   bash scripts/watch_until_event.sh <driver.log> <log> ...
 # Anomalies: Traceback / Error / OOM / Killed / FAILED (from watch_job.sh), sysmem-fallback WARN, STALL, NO JOB RUNNING.
 cd /home/llm123/paper/LVLM/TPAMI_AF_Transferability

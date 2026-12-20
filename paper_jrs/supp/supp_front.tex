@@ -1,0 +1,153 @@
+% ============================================================================================================
+% Supplementary Materials, part 1 (implementation, Gram estimator, analysis methods, floats moved from the main text).
+% Part 2 (supp/supp_eswa_body.tex) is generated from the earlier supplement by scripts/rev/make_jrs_supp.py.
+% ============================================================================================================
+\setcounter{section}{0}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+\setcounter{equation}{0}
+\setcounter{algorithm}{0}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thealgorithm}{S\arabic{algorithm}}
+
+\noindent The Supplementary Materials contain the implementation details (Section~\ref{S-sec:impl}), the exact Gram
+estimator of the source-side rival (Section~\ref{S-sec:gram}), the methods and tables of the mechanism analyses
+(Section~\ref{S-sec:analysis}), the execution record of the frozen evaluation (Section~\ref{S-sec:exec}), per-pair tables
+of the frozen tests and of RSVQA-LR (Sections~\ref{S-sec:calib}--\ref{S-sec:rsvqa}), the precision control
+(Section~\ref{S-sec:precision}), the exploratory GeoChat target (Section~\ref{S-sec:geochat}), per-pair tables of the post
+hoc analyses (Section~\ref{S-sec:posthoc}), the secondary tasks (Section~\ref{S-sec:tasks}) and the revision
+analyses (Section~\ref{S-sec:r3}).
+
+\section{Implementation details}
+\label{S-sec:impl}
+
+\subsection{Hardware and cost}
+The frozen evaluation and all post hoc queries ran on one RTX 4080 GPU (16\,GB). The exact
+Gram matrices of SSP took $123$ GPU hours over both phases; per EarthVQA image the median was \nGramSecClip{}\,s (CLIP),
+\nGramSecEva{}\,s (EVA) and \nGramSecQwen{}\,s (QwenViT). An attack took $1.2$--$24$\,s per image. TFS costs one forward
+pass of the target per image for MS and one batched query per image and noise draw for NP.
+
+\subsection{Targets}
+Vision encoders and connectors stay in full precision, which was verified by counting quantised
+layers. BLIP-2 uses the prompt ``Question: \dots\ Answer:''; every other target uses its chat template with ``Answer with
+yes or no.'' For MiniGPT-v2 the official loader left the LoRA weights unloaded under the current \texttt{peft} naming; we
+remapped the keys and asserted that every checkpoint tensor is loaded. InternVL2.5-8B and EarthDial-4B use a single
+$448^2$ tile, ImageNet normalisation and their official chat templates; Qwen2.5-VL-7B-Instruct uses a fixed $448^2$ input
+like Qwen2-VL. Before any of their outcomes was used, each held-out target passed a smoke test on five calibration images
+with a valid-reply rate of at least $0.80$. The EarthDial weights were obtained from a mirror whose SHA-256 checksums
+match those of the official repository. New queries of the frozen targets reproduced every archived answer and raw
+reply on $12$ re-queried images per target and condition.
+
+\subsection{Attacks}
+The differentiable preprocessing matches each model's bicubic filter to within $2\times10^{-5}$ 8-bit
+levels. A strength audit compared PGD-20 with PGD-100 at $4/255$ on $50$ calibration images. The MI-DI attacks used
+momentum $\mu=1$ with an $\ell_1$-normalised gradient \citep{Dong2018MIFGSM} and, with probability $0.5$, a random
+down-scaling to $[0.9,1)$ of the side with zero-padding at a random offset \citep{Xie2019DIFGSM}, with the budget, step
+size and number of steps of PGD. The end-to-end attack was regenerated with seed~$1$ for the retest.
+
+\subsection{Noise probes}
+The frozen probe draws one sign per pixel of the native image with seed~$0$; two further draws
+(seeds $2$ and $3$) were queried on the first $600$ evaluation images for $K=3$. The resolution-matched probe draws a
+sign pattern of size $3\times s\times s$ with seed~$1$ and upsamples it to the native resolution by nearest-neighbour
+interpolation, with $s=224$ for the EVA targets with $224^2$ input, $336$ for LLaVA and $448$ for MiniGPT-v2, Qwen2-VL,
+Qwen2.5-VL, InternVL2.5 and EarthDial; at $448^2$ it keeps a root-mean-square value of $10.9$ of its $15.3$ levels after
+resizing.
+
+\section{Exact Gram matrix of the source-side rival}
+\label{S-sec:gram}
+
+The rival SSP uses the pooled feature $f_s(x)=\frac1N\sum_n h_s(x)_n$ and its Jacobian $J_s(x)=\partial f_s/\partial
+x_{01}$ with respect to the original pixels. If the preprocessing is affine, $x_{\mathrm{in}}=Rx_{01}+b$, then
+\begin{equation}
+  G=J_sJ_s^\top=J_{\mathrm{in}}(RR^\top)J_{\mathrm{in}}^\top,\qquad
+  \sigma_{\max}(PJ_s)^2=\lambda_{\max}(PGP^\top),\qquad \|PJ_s\|_F^2=\operatorname{tr}(PGP^\top)
+  \label{eq:gram}
+\end{equation}
+for every linear map $P$ on the feature space, with $J_{\mathrm{in}}=\partial f_s/\partial x_{\mathrm{in}}$; $G$
+($D\le1408$) is accumulated without forming the $D\times3HW$ Jacobian (Algorithm~\ref{S-alg:gram}). $J_{\mathrm{in}}$
+is obtained block by block from batched vector--Jacobian products; $RR^\top$ is applied with one adjoint and one forward
+pass of the linear preprocessing; and $G$ is accumulated in float64. Attention is evaluated with its exact kernel, and
+the patch embedding is rewritten as the equivalent matrix product with TF32 disabled, which removes a TF32 rounding
+error of up to $5\%$ in $\sigma_{\max}$ of the Qwen2-VL encoder. The whitening matrix $P_s$ is the Ledoit--Wolf
+regularised inverse square root of the feature covariance on the $2522$ EarthVQA training images. Table~\ref{S-tab:estcheck}
+lists the checks made on one pilot image before any calibration image was used. The rival DC, which measures the
+alignment of the most sensitive input directions of source and target encoders, needs the target's Jacobian; it is an
+oracle reference and was evaluated only between the EVA and CLIP families (Table~\ref{S-tab:expl}).
+
+\begin{algorithm}[h]
+\caption{Exact original-space Gram matrix of one source encoder.}
+\label{S-alg:gram}
+\begin{algorithmic}[1]
+\Require clean image $x_{01}$; encoder feature $f_s$; preprocessing $x_{\mathrm{in}}=Rx_{01}+b$; block size $B$
+\State $x_{\mathrm{in}}\gets Rx_{01}+b$; $f\gets f_s(x_{\mathrm{in}})\in\mathbb R^D$ \Comment{one forward pass}
+\For{$i=1,\,1+B,\,1+2B,\dots\le D$}
+  \State $J_{\mathrm{in}}[i{:}i{+}B]\gets \big(e_j^\top\,\partial f/\partial x_{\mathrm{in}}\big)_{j=i}^{i+B-1}$ \Comment{batched VJPs}
+  \State $H[i{:}i{+}B]\gets R\,R^\top J_{\mathrm{in}}[i{:}i{+}B]^\top$ \Comment{adjoint, then forward of $R$}
+\EndFor
+\State $G\gets 0_{D\times D}$ (float64)
+\For{each column block $c$ of $J_{\mathrm{in}}$}
+  \State $G\gets G+J_{\mathrm{in}}[:,c]\,H[:,c]^\top$
+\EndFor
+\State \Return $\tfrac12(G+G^\top)$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{table}[h]
+\centering
+\caption{Estimator checks on one pilot image: relative errors of singular values against a dense reference and against
+subspace iteration, $|z|$-score of a Hutchinson estimate of $\|J\|_F^2$ against the exact $\operatorname{tr}(G)$, and
+the Gram time of this image.}
+\label{S-tab:estcheck}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Check & EVA & CLIP & QwenViT \\
+\midrule
+Dense reference, top-3 $\sigma$ & $\le2.1{\times}10^{-6}$ & $\le1.1{\times}10^{-5}$ & $\le1.7{\times}10^{-5}$ \\
+Gram vs.\ subspace iteration, $\sigma_{\max}$ & $5.8{\times}10^{-6}$ & $4.4{\times}10^{-6}$ & $7.5{\times}10^{-6}$ \\
+Hutchinson, $|z|$ & $1.37$ & $0.93$ & $1.14$ \\
+Gram time, pilot image (s) & $40$ & $32$ & $204$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Analysis methods and tables moved from the main text}
+\label{S-sec:analysis}
+
+\subsection{Matched surrogates}
+For every archived attack perturbation $\Delta=255(\tilde x-x_{01})$ on the first $600$
+EarthVQA evaluation images (end-to-end: first $300$) and on the first $300$ RSVQA-LR evaluation tiles, a surrogate
+$\Delta_{\mathrm{sur}}$ was computed with $100$ iterations of the iterative amplitude-adjusted Fourier transform
+\citep{Schreiber1996Surrogate}, alternating between imposing the power spectrum of $\Delta$ (with one common random phase
+offset per frequency, which keeps the cross-channel phase differences) and imposing the exact per-channel value histogram
+of $\Delta$ by rank remapping. The surrogate has the same $\ell_\infty$, $\ell_2$ and $\ell_1$ norms as $\Delta$, the
+same power spectrum up to a mean relative error of \nSpecErr, and randomised spatial phases. Effective strength is the
+root-mean-square value of a perturbation after antialiased bicubic resizing to $224^2$, $336^2$ and $448^2$ pixels.
+
+\subsection{Variance decomposition}
+A two-way analysis of variance splits the image-by-source matrix of cross-encoder flip
+rates of each target into an image component, shared by all sources, and an interaction, which half the mean squared
+difference between attack seeds $0$ and $1$ splits further into seed noise and a source-specific component.
+
+\subsection{Question-level splits}
+The clean-correct questions of each image ($|C_t(x)|\ge6$) are split at random into
+halves $A$ and $B$, $30$ times, and scores and flip rates are computed on the same or on different halves. When NP and
+the attack flip rate are computed on the same half, NP predicts the flips with a mean $\rho_S$ of \nFfourSameMean; on the
+other half, the mean is \nFfourCrossMean{} (Table~\ref{S-tab:ablation} and Fig.~\ref{S-fig:decomp}b). A question that
+flips under the noise probe flips under the attack with probability \nPFlipRandLo--\nPFlipRandHi, against
+\nPFlipNoRandLo--\nPFlipNoRandHi{} otherwise. Transfer risk at this budget is a property of question--image pairs: a
+fragile answer is fragile to the transferred attack, to its surrogate and to noise, whereas other answers about the same
+image are not.
+
+\subsection{Reliability (N2, N3)}
+For N3, the seed retest of the encoder-level attack gave $\rho_S$ between $0.542$ and
+$0.708$, so no encoder-level pair is flagged, whereas the split-half reliability across questions was low
+($0.010$--$0.399$ for encoder-level and $0.047$--$0.361$ for end-to-end pairs); $9$ of the $12$ end-to-end pairs are
+flagged. For N2, the interval of $\rho_S$ between the drift of the target's own encoder and its flip rate lies inside
+$(-0.20,0.20)$ in $7$ of the $12$ encoder-level pairs, although the correlation is positive in every pair
+(Table~\ref{S-tab:n2n3}).
+
+\input{supp/moved_floats.tex}

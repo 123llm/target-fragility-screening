@@ -1,0 +1,8 @@
+{
+ "target": "blip2t5",
+ "dataset": "earthvqa",
+ "images": 12,
+ "answers": 306,
+ "raw_agreement": 1.0,
+ "pred_agreement": 1.0
+}

@@ -1,0 +1,113 @@
+\begin{table}[t]
+\centering
+\caption{Information, target access, labels and cost of TFS, of the source-side rivals and of the baselines. ``Clean
+query'': one query of the target on the unperturbed image that returns first-token scores. No quantity reads an
+attacked image or an attack outcome. SSP cost: median time of the exact Gram matrix per EarthVQA image on one RTX 4080
+GPU.}
+\label{S-tab:access}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllll@{}}
+\toprule
+Quantity & Uses & Target access & Labels & Cost per image \\
+\midrule
+TFS margin score MS & first-token scores on $x$ & clean query & yes$^{a}$ & one forward pass \\
+TFS noise-probe score NP & answers on noisy $x$ & black-box & yes$^{a}$ & $K$ queries \\
+SSP source spectral & source Jacobian & none & no & \nGramSecClip--\nGramSecQwen\,s \\
+DC direction coupling & source and target Jacobians & white-box & no & two Gram matrices \\
+image baselines & pixels of $x$ & none & no & negligible \\
+source baselines & source encoder on $x$ & none & no & one backward pass \\
+clean accuracy & answers on $x$ & clean query & yes & one query \\
+\bottomrule
+\end{tabular*}
+
+\smallskip
+{\footnotesize $^{a}$ Through the restriction to clean-correct questions $C_t(x)$; a label-free version would use the
+clean answer in place of the label (evaluated post hoc).}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Source spectral summaries (SSP) on the EarthVQA evaluation images: rank correlation of each variant with the
+source-gradient baseline, rank correlation between $\sigma_{\max}$ and $\|J\|_F$, median share of the squared Frobenius
+norm in the largest singular value, median effective rank, and median time of the exact Gram matrix per image.}
+\label{S-tab:f1collin}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\tablebody{tables/body/f1collin.tex}
+\end{tabular*}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Ablation of TFS on the cross-encoder pairs (post hoc). Each row varies one element and reports the rank
+correlation with the flip rate, or the number of superior pairs, in the reference and in the varied setting. Same /
+other half: scores and flip rates computed on the same or on disjoint random halves of the clean-correct questions
+(mean over $30$ halvings). Surrogate / excess: correlation of the three-draw NP with $y_{\mathrm{sur}}$ and with
+$y-y_{\mathrm{sur}}$.}
+\label{S-tab:ablation}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Element varied & Reference setting & Varied setting \\
+\midrule
+Noise draws of NP & $K=1$ & $K=3$: median change of $\rho_S$ \nFfourThreeGainMedian \\
+Questions of NP & same half: mean $\rho_S$ \nFfourSameMean & other half: \nFfourCrossMean \\
+Questions of MS & same half: mean $|\rho_S|$ \nFthreeSameMean & other half: \nFthreeCrossMean \\
+Attack (NP) & PGD: median $\rho_S$ \nMiRhoPgdMedian & MI-DI: \nMiRhoMiMedian; held-out ensembles \nEnsRhoLo{} to \nEnsRhoHi \\
+Part of the flips (NP, $K=3$) & surrogate: $\rho_S$ \nFfourSurLo--\nFfourSurHi & excess: \nFfourExLo{} to \nFfourExHi \\
+Target (superior pairs) & six frozen targets: MS \nSupThree, NP \nSupFour{} of $24$ & InternVL2.5: MS \nIvSupThree, NP
+\nIvSupFour{} of $6$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Mean RMS (8-bit levels) of the perturbation at the native resolution and after antialiased bicubic resizing
+to the input sides of the targets ($16/255$; EarthVQA: first $600$ evaluation images; RSVQA-LR: all $654$ evaluation
+tiles). The random sign control has RMS $16$ at the native resolution by construction.}
+\label{S-tab:effrms}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\tablebody{tables/body/effrms.tex}
+\end{tabular*}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Cross-encoder pairs on the first $600$ EarthVQA evaluation images (end-to-end pairs: first $300$; post hoc):
+mean flip rate under the attack, its matched surrogate and the random control; rank correlation of NP with $y$ when both
+are computed on the same questions or on disjoint halves of the clean-correct questions (all evaluation images); and rank
+correlations of the three-draw NP and of the selected MS statistic with the surrogate flip rate and the adversarial
+excess.}
+\label{S-tab:pairs}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrccccccccc@{}}
+\tablebody{tables/body/pairs_main.tex}
+\end{tabular*}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Decomposition of the image-level flip rates of the cross-encoder conditions of each target (post hoc; EarthVQA
+evaluation split). Left: mean rank correlation between conditions. Right: share of the variance explained by the image
+(shared by all sources), by the source-by-image interaction net of seed noise, and by seed noise.}
+\label{S-tab:decomp}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrcccccccc@{}}
+\tablebody{tables/body/decomposition.tex}
+\end{tabular*}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/decomposition.pdf}
+\caption{(a) Variance shares of the image-level flip rates of the cross-encoder conditions. (b) Rank correlation between
+the noise-probe score NP and the attack flip rate when both are computed on the same random half of the clean-correct
+questions of each image, and when NP is computed on the other half (mean over $30$ halvings, $95\%$ image-bootstrap
+interval).}
+\label{S-fig:decomp}
+\end{figure}

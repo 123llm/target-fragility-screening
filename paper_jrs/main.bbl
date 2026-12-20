@@ -1,0 +1,493 @@
+\begin{thebibliography}{10}
+
+\bibitem{Lobry2020RSVQA}
+Lobry S, Marcos D, Murray J, Tuia D.
+\newblock {RSVQA}: Visual Question Answering for Remote Sensing Data.
+\newblock IEEE Transactions on Geoscience and Remote Sensing.
+  2020;58(12):8555-66.
+
+\bibitem{Zheng2022MAIN}
+Zheng X, Wang B, Du X, Lu X.
+\newblock {Mutual Attention Inception Network for Remote Sensing Visual
+  Question Answering}.
+\newblock IEEE Transactions on Geoscience and Remote Sensing. 2022;60:1-14.
+
+\bibitem{Wang2024EarthVQA}
+Wang J, Zheng Z, Chen Z, Ma A, Zhong Y.
+\newblock {EarthVQA}: Towards Queryable Earth via Relational Reasoning-Based
+  Remote Sensing Visual Question Answering.
+\newblock In: AAAI Conference on Artificial Intelligence (AAAI); 2024. p.
+  5481-9.
+
+\bibitem{Hu2023GeoChat}
+Kuckreja K, Danish MS, Naseer M, Das A, Khan S, Khan FS.
+\newblock {GeoChat}: Grounded Large Vision-Language Model for Remote Sensing.
+\newblock In: IEEE/CVF Conference on Computer Vision and Pattern Recognition
+  (CVPR); 2024. p. 27831-40.
+
+\bibitem{Pang2025VHM}
+Pang C, Weng X, Wu J, Li J, Liu Y, Sun J, Li W, Wang S, Feng L, Xia GS, et~al.
+\newblock {VHM: Versatile and Honest Vision Language Model for Remote Sensing
+  Image Analysis}.
+\newblock Proceedings of the AAAI Conference on Artificial Intelligence.
+  2025;39(6):6381-8.
+
+\bibitem{Soni2025EarthDial}
+Soni S, Dudhane A, Debary H, Fiaz M, Munir MA, Danish MS, Fraccaro P, Watson
+  CD, Klein LJ, Khan FS, et~al.
+\newblock {EarthDial: Turning Multi-sensory Earth Observations to Interactive
+  Dialogues}.
+\newblock In: 2025 IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR); 2025. p. 14303-13.
+
+\bibitem{Liu2024LLaVA15}
+Liu H, Li C, Li Y, Lee YJ.
+\newblock Improved Baselines with Visual Instruction Tuning.
+\newblock In: IEEE/CVF Conference on Computer Vision and Pattern Recognition
+  (CVPR); 2024. p. 26286-96.
+
+\bibitem{Li2023BLIP2}
+Li J, Li D, Savarese S, Hoi S.
+\newblock {BLIP-2}: Bootstrapping Language-Image Pre-training with Frozen Image
+  Encoders and Large Language Models.
+\newblock In: International Conference on Machine Learning (ICML); 2023. p.
+  19730-42.
+
+\bibitem{Dai2023InstructBLIP}
+Dai W, Li J, Li D, Tiong AMH, Zhao J, Wang W, Li B, Fung P, Hoi S.
+\newblock {InstructBLIP}: Towards General-purpose Vision-Language Models with
+  Instruction Tuning.
+\newblock In: Advances in Neural Information Processing Systems (NeurIPS);
+  2023. p. 49250-67.
+
+\bibitem{Chen2023MiniGPTv2}
+Chen J, Zhu D, Shen X, Li X, Liu Z, Zhang P, Krishnamoorthi R, Chandra V, Xiong
+  Y, Elhoseiny M. {MiniGPT-v2}: Large Language Model as a Unified Interface for
+  Vision-Language Multi-task Learning; 2023.
+\newblock arXiv preprint arXiv:2310.09478.
+
+\bibitem{Chen2024InternVL25}
+Chen Z, Wang W, Cao Y, Liu Y, Gao Z, Cui E, Zhu J, Ye S, Tian H, Liu Z, et~al.
+  Expanding Performance Boundaries of Open-Source Multimodal Models with Model,
+  Data, and Test-Time Scaling; 2024.
+\newblock arXiv preprint arXiv:2412.05271.
+
+\bibitem{Xu2021ThreatRS}
+Xu Y, Du B, Zhang L.
+\newblock {Assessing the Threat of Adversarial Examples on Deep Neural Networks
+  for Remote Sensing Scene Classification: Attacks and Defenses}.
+\newblock IEEE Transactions on Geoscience and Remote Sensing.
+  2021;59(2):1604-17.
+
+\bibitem{Chen2021EmpiricalRS}
+Chen L, Xu Z, Li Q, Peng J, Wang S, Li H.
+\newblock {An Empirical Study of Adversarial Examples on Remote Sensing Image
+  Scene Classification}.
+\newblock IEEE Transactions on Geoscience and Remote Sensing.
+  2021;59(9):7419-33.
+
+\bibitem{Lian2022AerialPatch}
+Lian J, Mei S, Zhang S, Ma M.
+\newblock {Benchmarking Adversarial Patch Against Aerial Detection}.
+\newblock IEEE Transactions on Geoscience and Remote Sensing. 2022;60:1-16.
+
+\bibitem{Szegedy2014Intriguing}
+Szegedy C, Zaremba W, Sutskever I, Bruna J, Erhan D, Goodfellow I, Fergus R.
+\newblock Intriguing properties of neural networks.
+\newblock In: International Conference on Learning Representations (ICLR);
+  2014.
+
+\bibitem{Liu2017Delving}
+Liu Y, Chen X, Liu C, Song D.
+\newblock Delving into Transferable Adversarial Examples and Black-box Attacks.
+\newblock In: International Conference on Learning Representations (ICLR);
+  2017.
+
+\bibitem{Zhao2023AttackVLM}
+Zhao Y, Pang T, Du C, Yang X, Li C, Cheung NM, Lin M.
+\newblock On Evaluating Adversarial Robustness of Large Vision-Language Models.
+\newblock In: Advances in Neural Information Processing Systems (NeurIPS);
+  2023. p. 54111-38.
+
+\bibitem{Schlarmann2023AdversarialMM}
+Schlarmann C, Hein M.
+\newblock On the Adversarial Robustness of Multi-Modal Foundation Models.
+\newblock In: IEEE/CVF International Conference on Computer Vision Workshops
+  (ICCV AROW); 2023. p. 3679-87.
+
+\bibitem{Mei2025VEAttack}
+Mei H, Wang Z, You S, Dong M, Xu C.
+\newblock {VEAttack}: Downstream-agnostic Vision Encoder Attack against Large
+  Vision Language Models.
+\newblock In: International Conference on Learning Representations (ICLR);
+  2026.
+
+\bibitem{Schlarmann2024RobustCLIP}
+Schlarmann C, Singh ND, Croce F, Hein M.
+\newblock Robust {CLIP}: Unsupervised Adversarial Fine-Tuning of Vision
+  Embeddings for Robust Large Vision-Language Models.
+\newblock In: International Conference on Machine Learning (ICML); 2024.
+
+\bibitem{Schaeffer2024Failures}
+Schaeffer R, Valentine D, Bailey L, Chua J, Eyzaguirre C, Durante Z, Benton J,
+  Miranda B, Sleight H, Hughes J, et~al.
+\newblock Failures to Find Transferable Image Jailbreaks Between
+  Vision-Language Models.
+\newblock In: International Conference on Learning Representations (ICLR);
+  2025.
+
+\bibitem{Demontis2019Why}
+Demontis A, Melis M, Pintor M, Jagielski M, Biggio B, Oprea A, Nita-Rotaru C,
+  Roli F.
+\newblock Why Do Adversarial Attacks Transfer? Explaining Transferability of
+  Evasion and Poisoning Attacks.
+\newblock In: 28th USENIX Security Symposium; 2019. p. 321-38.
+
+\bibitem{Liang2021Uncovering}
+Liang K, Zhang JY, Wang B, Yang Z, Koyejo O, Li B.
+\newblock Uncovering the Connections Between Adversarial Transferability and
+  Knowledge Transferability.
+\newblock In: International Conference on Machine Learning (ICML); 2021.
+
+\bibitem{Levy2024Ranking}
+Levy M, Amit G, Elovici Y, Mirsky Y.
+\newblock Ranking the Transferability of Adversarial Examples.
+\newblock ACM Transactions on Intelligent Systems and Technology. 2024;15:1-21.
+
+\bibitem{Zhang2025DISCO}
+Zhang T, Shu Y, Chen X, Long Y, Guo C, Yang B.
+\newblock Assessing Pre-Trained Models for Transfer Learning Through
+  Distribution of Spectral Components.
+\newblock In: AAAI Conference on Artificial Intelligence (AAAI); 2025. p.
+  22560-8.
+
+\bibitem{Hendrycks2017Baseline}
+Hendrycks D, Gimpel K.
+\newblock A Baseline for Detecting Misclassified and Out-of-Distribution
+  Examples in Neural Networks.
+\newblock In: International Conference on Learning Representations (ICLR);
+  2017.
+
+\bibitem{Geifman2017Selective}
+Geifman Y, El-Yaniv R.
+\newblock Selective Classification for Deep Neural Networks.
+\newblock In: Advances in Neural Information Processing Systems 30 (NeurIPS);
+  2017. p. 4878-87.
+
+\bibitem{Fawzi2016Robustness}
+Fawzi A, Moosavi-Dezfooli SM, Frossard P.
+\newblock Robustness of Classifiers: From Adversarial to Random Noise.
+\newblock In: Advances in Neural Information Processing Systems 29 (NeurIPS);
+  2016. p. 1624-32.
+
+\bibitem{Gilmer2019Noise}
+Gilmer J, Ford N, Carlini N, Cubuk ED.
+\newblock Adversarial Examples Are a Natural Consequence of Test Error in
+  Noise.
+\newblock In: Proceedings of the 36th International Conference on Machine
+  Learning (ICML). vol.~97 of PMLR; 2019. p. 2280-9.
+
+\bibitem{Zhu2017DLRS}
+Zhu XX, Tuia D, Mou L, Xia GS, Zhang L, Xu F, Fraundorfer F.
+\newblock {Deep Learning in Remote Sensing: A Comprehensive Review and List of
+  Resources}.
+\newblock IEEE Geoscience and Remote Sensing Magazine. 2017;5(4):8-36.
+
+\bibitem{Yuan2020DLEnvRS}
+Yuan Q, Shen H, Li T, Li Z, Li S, Jiang Y, Xu H, Tan W, Yang Q, Wang J, et~al.
+\newblock {Deep learning in environmental remote sensing: Achievements and
+  challenges}.
+\newblock Remote Sensing of Environment. 2020;241:111716.
+
+\bibitem{Lobry2021RSVQABEN}
+Lobry S, Demir B, Tuia D.
+\newblock {RSVQA} meets {BigEarthNet}: a new, large-scale, visual question
+  answering dataset for remote sensing.
+\newblock In: IEEE International Geoscience and Remote Sensing Symposium
+  (IGARSS); 2021. p. 1218-21.
+
+\bibitem{Yuan2022Curriculum}
+Yuan Z, Mou L, Wang Q, Zhu XX.
+\newblock {From Easy to Hard: Learning Language-Guided Curriculum for Visual
+  Question Answering on Remote Sensing Data}.
+\newblock IEEE Transactions on Geoscience and Remote Sensing. 2022;60:1-11.
+
+\bibitem{Bazi2022BiModal}
+Bazi Y, Rahhal MMA, Mekhalfi ML, Zuair MAA, Melgani F.
+\newblock {Bi-Modal Transformer-Based Approach for Visual Question Answering in
+  Remote Sensing Imagery}.
+\newblock IEEE Transactions on Geoscience and Remote Sensing. 2022;60:1-11.
+
+\bibitem{Wang2024EarthVQANet}
+Wang J, Ma A, Chen Z, Zheng Z, Wan Y, Zhang L, Zhong Y.
+\newblock {EarthVQANet: Multi-task visual question answering for remote sensing
+  image understanding}.
+\newblock ISPRS Journal of Photogrammetry and Remote Sensing. 2024;212:422-39.
+
+\bibitem{Zhao2025RobustRSVQA}
+Zhao Z, Zhou C, Zhang Y, Li C, Ma X, Tang J.
+\newblock {Text-Guided Coarse-to-Fine Fusion Network for robust remote sensing
+  visual question answering}.
+\newblock ISPRS Journal of Photogrammetry and Remote Sensing. 2025;230:1-17.
+
+\bibitem{Liu2024RemoteCLIP}
+Liu F, Chen D, Guan Z, Zhou X, Zhu J, Ye Q, Fu L, Zhou J.
+\newblock {RemoteCLIP: A Vision Language Foundation Model for Remote Sensing}.
+\newblock IEEE Transactions on Geoscience and Remote Sensing. 2024;62:1-16.
+
+\bibitem{Zhang2024RS5M}
+Zhang Z, Zhao T, Guo Y, Yin J.
+\newblock {RS5M and GeoRSCLIP: A Large-Scale Vision-Language Dataset and a
+  Large Vision-Language Model for Remote Sensing}.
+\newblock IEEE Transactions on Geoscience and Remote Sensing. 2024;62:1-23.
+
+\bibitem{Zhang2024EarthGPT}
+Zhang W, Cai M, Zhang T, Zhuang Y, Mao X.
+\newblock {EarthGPT: A Universal Multimodal Large Language Model for
+  Multisensor Image Comprehension in Remote Sensing Domain}.
+\newblock IEEE Transactions on Geoscience and Remote Sensing. 2024;62:1-20.
+
+\bibitem{Zhan2025SkyEyeGPT}
+Zhan Y, Xiong Z, Yuan Y.
+\newblock {SkyEyeGPT: Unifying remote sensing vision-language tasks via
+  instruction tuning with large language model}.
+\newblock ISPRS Journal of Photogrammetry and Remote Sensing. 2025;221:64-77.
+
+\bibitem{Hu2025RSGPT}
+Hu Y, Yuan J, Wen C, Lu X, Liu Y, Li X.
+\newblock {RSGPT: A remote sensing vision language model and benchmark}.
+\newblock ISPRS Journal of Photogrammetry and Remote Sensing. 2025;224:272-86.
+
+\bibitem{Muhtar2024LHRSBot}
+Muhtar D, Li Z, Gu F, Zhang X, Xiao P.
+\newblock {LHRS-Bot}: Empowering Remote Sensing with {VGI}-Enhanced Large
+  Multimodal Language Model.
+\newblock In: European Conference on Computer Vision (ECCV); 2024. p. 440-57.
+
+\bibitem{Li2024LHRSBotNova}
+Li Z, Muhtar D, Gu F, He Y, Zhang X, Xiao P, He G, Zhu X.
+\newblock {LHRS-Bot-Nova: Improved multimodal large language model for remote
+  sensing vision-language interpretation}.
+\newblock ISPRS Journal of Photogrammetry and Remote Sensing. 2025;227:539-50.
+
+\bibitem{Li2024VRSBench}
+Li X, Ding J, Elhoseiny M.
+\newblock {VRSBench: A Versatile Vision-Language Benchmark Dataset for Remote
+  Sensing Image Understanding}.
+\newblock In: Advances in Neural Information Processing Systems 37; 2024. p.
+  3229-42.
+
+\bibitem{Li2024VLMRSReview}
+Li X, Wen C, Hu Y, Yuan Z, Zhu XX.
+\newblock {Vision-Language Models in Remote Sensing: Current progress and
+  future trends}.
+\newblock IEEE Geoscience and Remote Sensing Magazine. 2024;12(2):32-66.
+
+\bibitem{Xu2022UAERS}
+Xu Y, Ghamisi P.
+\newblock Universal Adversarial Examples in Remote Sensing: Methodology and
+  Benchmark.
+\newblock IEEE Transactions on Geoscience and Remote Sensing. 2022;60:1-15.
+
+\bibitem{Ai2021RSPerturbation}
+Ai S, Voundi~Koe AS, Huang T.
+\newblock {Adversarial perturbation in remote sensing image recognition}.
+\newblock Applied Soft Computing. 2021;105:107252.
+
+\bibitem{Xu2021SACNet}
+Xu Y, Du B, Zhang L.
+\newblock {Self-Attention Context Network: Addressing the Threat of Adversarial
+  Attacks for Hyperspectral Image Classification}.
+\newblock IEEE Transactions on Image Processing. 2021;30:8671-85.
+
+\bibitem{Li2021SARAdv}
+Li H, Huang H, Chen L, Peng J, Huang H, Cui Z, Mei X, Wu G.
+\newblock {Adversarial Examples for CNN-Based SAR Image Classification: An
+  Experience Study}.
+\newblock IEEE Journal of Selected Topics in Applied Earth Observations and
+  Remote Sensing. 2021;14:1333-47.
+
+\bibitem{Xu2023AISecurityRS}
+Xu Y, Bai T, Yu W, Chang S, Atkinson PM, Ghamisi P.
+\newblock {AI Security for Geoscience and Remote Sensing: Challenges and future
+  trends}.
+\newblock IEEE Geoscience and Remote Sensing Magazine. 2023;11(2):60-85.
+
+\bibitem{Yu2024DiffusionDefense}
+Yu W, Xu Y, Ghamisi P.
+\newblock {Universal adversarial defense in remote sensing based on pre-trained
+  denoising diffusion models}.
+\newblock International Journal of Applied Earth Observation and
+  Geoinformation. 2024;133:104131.
+
+\bibitem{Madry2018PGD}
+Madry A, Makelov A, Schmidt L, Tsipras D, Vladu A.
+\newblock Towards Deep Learning Models Resistant to Adversarial Attacks.
+\newblock In: International Conference on Learning Representations (ICLR);
+  2018.
+
+\bibitem{Dong2018MIFGSM}
+Dong Y, Liao F, Pang T, Su H, Zhu J, Hu X, Li J.
+\newblock Boosting Adversarial Attacks with Momentum.
+\newblock In: IEEE/CVF Conference on Computer Vision and Pattern Recognition
+  (CVPR); 2018. p. 9185-93.
+
+\bibitem{Xie2019DIFGSM}
+Xie C, Zhang Z, Zhou Y, Bai S, Wang J, Ren Z, Yuille A.
+\newblock Improving Transferability of Adversarial Examples with Input
+  Diversity.
+\newblock In: IEEE/CVF Conference on Computer Vision and Pattern Recognition
+  (CVPR); 2019. p. 2725-34.
+
+\bibitem{Dong2019TIFGSM}
+Dong Y, Pang T, Su H, Zhu J.
+\newblock Evading Defenses to Transferable Adversarial Examples by
+  Translation-Invariant Attacks.
+\newblock In: IEEE/CVF Conference on Computer Vision and Pattern Recognition
+  (CVPR); 2019. p. 4307-16.
+
+\bibitem{Lin2020NISIM}
+Lin J, Song C, He K, Wang L, Hopcroft JE.
+\newblock Nesterov Accelerated Gradient and Scale Invariance for Adversarial
+  Attacks.
+\newblock In: International Conference on Learning Representations (ICLR);
+  2020.
+
+\bibitem{Wang2021VMI}
+Wang X, He K.
+\newblock Enhancing the Transferability of Adversarial Attacks through Variance
+  Tuning.
+\newblock In: IEEE/CVF Conference on Computer Vision and Pattern Recognition
+  (CVPR); 2021. p. 1924-33.
+
+\bibitem{Wu2020SGM}
+Wu D, Wang Y, Xia ST, Bailey J, Ma X.
+\newblock Skip Connections Matter: On the Transferability of Adversarial
+  Examples Generated with ResNets.
+\newblock In: International Conference on Learning Representations (ICLR);
+  2020.
+
+\bibitem{Wang2023BPA}
+Wang X, Tong K, He K.
+\newblock Rethinking the Backward Propagation for Adversarial Transferability.
+\newblock In: Advances in Neural Information Processing Systems (NeurIPS);
+  2023. p. 1905-22.
+
+\bibitem{Zhang2024AnyAttack}
+Zhang J, Ye J, Ma X, Li Y, Yang Y, Chen Y, Sang J, Yeung DY.
+\newblock {Anyattack: Towards Large-scale Self-supervised Adversarial Attacks
+  on Vision-language Models}.
+\newblock In: 2025 IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR); 2025. p. 19900-9.
+
+\bibitem{Wang2024InstructTA}
+Wang X, Ma P, Ji Z, Li Z, Wang S, Gu W.
+\newblock {InstructTA}: Instruction-Tuned Targeted Attack for Large
+  Vision-Language Models.
+\newblock Cybersecurity. 2026;9(1):195.
+
+\bibitem{Liu2026PRTransfer}
+Liu D, Liu W, Cai X, Zhou P, Guan R, Qu X, Du B.
+\newblock {Generating transferable attacks across large vision-language models
+  using adversarial deformation learning}.
+\newblock Pattern Recognition. 2026;176:113194.
+
+\bibitem{Gao2024BreakVisualPerception}
+Wang Y, Liu C, Qu Y, Cao H, Jiang D, Xu L.
+\newblock Break the Visual Perception: Adversarial Attacks Targeting Encoded
+  Visual Tokens of Large Vision-Language Models.
+\newblock In: ACM International Conference on Multimedia (ACM MM); 2024. p.
+  1072-81.
+
+\bibitem{Mei2026PAAttack}
+Mei H, Wang Z, Xu C, Guo J, Dong M.
+\newblock {PA-Attack}: Guiding Gray-Box Attacks on {LVLM} Vision Encoders with
+  Prototypes and Attention.
+\newblock In: IEEE/CVF Conference on Computer Vision and Pattern Recognition
+  (CVPR); 2026. p. 15679-88.
+
+\bibitem{Fu2026GeoThreat}
+Fu Y, Bai Y, Pan B, Liu Z, Ng MK. {GeoThreat}: Transferable Targeted
+  Adversarial Attacks on Large Vision-Language Models for Remote Sensing Image
+  Interpretation; 2026.
+\newblock arXiv preprint arXiv:2607.21036.
+
+\bibitem{Malik2026Investigating}
+Malik HS, Naseer M, Khan S.
+\newblock {Investigating Adversarial Robustness of Multi-modal Large Language
+  Models}.
+\newblock In: Proceedings of the British Machine Vision Conference 2026; 2026.
+  p. 138.
+
+\bibitem{Klause2025NetworkSimilarity}
+Klause G, Bunzel N.
+\newblock {Exploring the Relationship Between Network Similarity and
+  Transferability of Adversarial Attacks}.
+\newblock In: 2025 IEEE 24th International Conference on Trust, Security and
+  Privacy in Computing and Communications (TrustCom); 2025. p. 1507-12.
+
+\bibitem{Katzir2022Who}
+Katzir Z, Elovici Y. Who's Afraid of Adversarial Transferability?; 2022.
+\newblock arXiv preprint arXiv:2105.00433.
+
+\bibitem{Mao2022TransferAttacksRevisited}
+Mao Y, Fu C, Wang S, Ji S, Zhang X, Liu Z, Zhou J, Liu AX, Beyah R, Wang T.
+\newblock Transfer Attacks Revisited: A Large-Scale Empirical Study in Real
+  Computer Vision Settings.
+\newblock In: IEEE Symposium on Security and Privacy (S\&P); 2022. p. 1423-39.
+
+\bibitem{Yu2023ReliableEval}
+Yu W, Gu J, Li Z, Torr P.
+\newblock {Reliable Evaluation of Adversarial Transferability}.
+\newblock In: 2025 IEEE Conference on Secure and Trustworthy Machine Learning
+  (SaTML); 2025. p. 797-810.
+
+\bibitem{Guo2017Calibration}
+Guo C, Pleiss G, Sun Y, Weinberger KQ.
+\newblock On Calibration of Modern Neural Networks.
+\newblock In: Proceedings of the 34th International Conference on Machine
+  Learning (ICML). vol.~70 of PMLR; 2017. p. 1321-30.
+
+\bibitem{Cohen2019Smoothing}
+Cohen J, Rosenfeld E, Kolter JZ.
+\newblock Certified Adversarial Robustness via Randomized Smoothing.
+\newblock In: Proceedings of the 36th International Conference on Machine
+  Learning (ICML). vol.~97 of PMLR; 2019. p. 1310-20.
+
+\bibitem{Hendrycks2019Corruptions}
+Hendrycks D, Dietterich T.
+\newblock Benchmarking Neural Network Robustness to Common Corruptions and
+  Perturbations.
+\newblock In: International Conference on Learning Representations (ICLR);
+  2019.
+
+\bibitem{Wang2021LoveDA}
+Wang J, Zheng Z, Ma A, Lu X, Zhong Y.
+\newblock {LoveDA}: A Remote Sensing Land-Cover Dataset for Domain Adaptive
+  Semantic Segmentation.
+\newblock In: Advances in Neural Information Processing Systems (NeurIPS)
+  Datasets and Benchmarks Track; 2021.
+
+\bibitem{Wang2024Qwen2VL}
+Wang P, Bai S, Tan S, Wang S, Fan Z, Bai J, Chen K, Liu X, Wang J, Ge W, et~al.
+  {Qwen2-VL}: Enhancing Vision-Language Model's Perception of the World at Any
+  Resolution; 2024.
+\newblock arXiv preprint arXiv:2409.12191.
+
+\bibitem{Bai2025Qwen25VL}
+Bai S, Chen K, Liu X, Wang J, Ge W, Song S, Dang K, Wang P, Wang S, Tang J,
+  et~al. {Qwen2.5-VL} Technical Report; 2025.
+\newblock arXiv preprint arXiv:2502.13923.
+
+\bibitem{Lakens2017Equivalence}
+Lakens D.
+\newblock Equivalence Tests: A Practical Primer for $t$ Tests, Correlations,
+  and Meta-Analyses.
+\newblock Social Psychological and Personality Science. 2017;8(4):355-62.
+
+\bibitem{Schreiber1996Surrogate}
+Schreiber T, Schmitz A.
+\newblock Improved Surrogate Data for Nonlinearity Tests.
+\newblock Physical Review Letters. 1996;77(4):635-8.
+
+\end{thebibliography}

@@ -1,0 +1,19 @@
+% Abstract (<= 250 words, JRS). Numbers: numbers.tex, numbers_r2.tex, numbers_r3.tex.
+\begin{abstract}
+\noindent Vision-language models (VLMs) are entering question-answering services for remote sensing imagery, where an
+adversary can craft a perturbation on an open model and submit it to a deployed one whose provider does not know the
+adversary's model. We propose target-fragility screening (TFS), which ranks the question--image pairs of a deployed VLM
+by transfer risk before any attack, from that model alone: a margin score (MS) from its clean decision margins and a
+noise-probe score (NP) from its flip rate under random sign noise, with settings frozen on calibration images. On yes/no
+questions about $0.3$-m EarthVQA scenes, with six VLMs from three vision-encoder families under encoder-level and
+end-to-end attacks at $16/255$, MS and NP outperformed the best of six trivial baselines in \nSupThree{} and
+\nSupFour{} of $24$ cross-encoder pairs in the frozen comparison, and spectral summaries of the attacker's encoder in
+none; \kPolSThree{} and \kPolSFour{} remained with answer polarity as an extra baseline.
+Post hoc, the scores carried over to separated Sentinel-2 tiles of RSVQA-LR and to a label-free
+version, and MS to four held-out models, including the remote sensing VLMs EarthDial and VHM (\jHeldSThree{} of
+\jHeldPairs{} pairs). Reviewing the riskiest $20\%$ of question--image pairs captured \jCapQTwentyCombPct{} of
+the transferred flips. At $4/255$, the scores mainly indicated which images had any flip. Structure-free
+perturbations matched in strength and spectrum reproduced a median of \nSurShareMedian{} of the
+cross-encoder flips: TFS tracks this fragility and misses the adversarial alignment that dominates
+transfer within encoder families.
+\end{abstract}

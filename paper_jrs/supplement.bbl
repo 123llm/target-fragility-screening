@@ -1,0 +1,34 @@
+\begin{thebibliography}{1}
+
+\bibitem{Dong2018MIFGSM}
+Dong Y, Liao F, Pang T, Su H, Zhu J, Hu X, Li J.
+\newblock Boosting Adversarial Attacks with Momentum.
+\newblock In: IEEE/CVF Conference on Computer Vision and Pattern Recognition
+  (CVPR); 2018. p. 9185-93.
+
+\bibitem{Xie2019DIFGSM}
+Xie C, Zhang Z, Zhou Y, Bai S, Wang J, Ren Z, Yuille A.
+\newblock Improving Transferability of Adversarial Examples with Input
+  Diversity.
+\newblock In: IEEE/CVF Conference on Computer Vision and Pattern Recognition
+  (CVPR); 2019. p. 2725-34.
+
+\bibitem{Schreiber1996Surrogate}
+Schreiber T, Schmitz A.
+\newblock Improved Surrogate Data for Nonlinearity Tests.
+\newblock Physical Review Letters. 1996;77(4):635-8.
+
+\bibitem{Hu2023GeoChat}
+Kuckreja K, Danish MS, Naseer M, Das A, Khan S, Khan FS.
+\newblock {GeoChat}: Grounded Large Vision-Language Model for Remote Sensing.
+\newblock In: IEEE/CVF Conference on Computer Vision and Pattern Recognition
+  (CVPR); 2024. p. 27831-40.
+
+\bibitem{Pang2025VHM}
+Pang C, Weng X, Wu J, Li J, Liu Y, Sun J, Li W, Wang S, Feng L, Xia GS, et~al.
+\newblock {VHM: Versatile and Honest Vision Language Model for Remote Sensing
+  Image Analysis}.
+\newblock Proceedings of the AAAI Conference on Artificial Intelligence.
+  2025;39(6):6381-8.
+
+\end{thebibliography}

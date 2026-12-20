@@ -1,0 +1,9 @@
+setting,family,superior,pairs
+EarthVQA,SSP,0,24
+EarthVQA,MS,11,24
+EarthVQA,NP,13,24
+RSVQA-LR,SSP,0,12
+RSVQA-LR,MS,8,12
+RSVQA-LR,NP,12,12
+Held-out,MS,19,24
+Held-out,NP,8,24

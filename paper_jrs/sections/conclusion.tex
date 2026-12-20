@@ -1,0 +1,16 @@
+% ============================================================================================================
+% VI. Conclusion
+% ============================================================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We proposed target-fragility screening, which ranks the question--image pairs of a deployed vision-language model by
+their risk under a transferred adversarial attack from the model alone, with settings fixed on calibration images and
+frozen by hash. On remote sensing VQA, its margin and noise-probe scores outperformed the best trivial baseline in about
+half of $24$ cross-encoder pairs, whereas spectral summaries of the attacker's encoder did so in none; the scores
+carried over to separated Sentinel-2 tiles, a smaller budget and a label-free version, and the margin score to held-out
+general and remote sensing VLMs. Drawing the probe's noise at the target's input resolution, a variant derived from the
+analysis of the screen, gave the strongest black-box score. At the question level, reviewing the $20\%$ riskiest answers found about half of the
+transferred flips. Strength-matched surrogates showed that these flips mostly come from the fragility of the deployed
+model, which a perturbation without adversarial structure also exposes, and that the part the screen cannot see, the
+alignment between a source and the target, dominates attacks from the target's own encoder family.

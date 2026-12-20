@@ -1,0 +1,59 @@
+% ============================================================================================================
+% 一、引言（无小节）。图 1：概念图；图 2：数据图（数字来自表 main/heldout）。（英文版 ../../sections/introduction.tex 的译文）
+% ============================================================================================================
+\section{引言}
+\label{sec:intro}
+
+视觉-语言模型（VLM）现已能够回答关于遥感影像的自然语言问题。遥感视觉问答（VQA）从 RSVQA 上的专用网络 \citep{Lobry2020RSVQA,Zheng2022MAIN}
+发展到 EarthVQA 中对高分辨率城市与农村场景的关系推理 \citep{Wang2024EarthVQA}，通用 VLM 和面向对地观测的 VLM，如 GeoChat \citep{Hu2023GeoChat}、VHM \citep{Pang2025VHM} 和 EarthDial
+\citep{Soni2025EarthDial}，在统一的接口中回答这类问题。这些模型大多复用少数几个公开视觉编码器：LLaVA-1.5 和 GeoChat 基于 CLIP ViT-L/14 \citep{Liu2024LLaVA15}，BLIP-2、InstructBLIP 和 MiniGPT-v2
+共享 EVA ViT-g 编码器 \citep{Li2023BLIP2,Dai2023InstructBLIP,Chen2023MiniGPTv2}，EarthDial 则基于 InternVL 模型 \citep{Chen2024InternVL25}。
+
+这种复用使部署模型暴露于迁移的对抗扰动之下。遥感分类器和检测器可被小幅扰动欺骗 \citep{Xu2021ThreatRS,Chen2021EmpiricalRS,Lian2022AerialPatch}，
+在一个网络上构造的对抗样本也常常能欺骗另一个网络 \citep{Szegedy2014Intriguing,Liu2017Delving}。因此，攻击者可以在开源 VLM 或视觉编码器上计算扰动，
+再把扰动后的影像提交给其无法访问权重的部署模型；这种迁移已在 VLM 及其编码器上得到证实
+\citep{Zhao2023AttackVLM,Schlarmann2023AdversarialMM,Mei2025VEAttack}。迁移的大小在不同模型配对之间差异很大
+\citep{Schlarmann2024RobustCLIP,Schaeffer2024Failures}，已发表的评估把它报告为在影像上的平均值。
+遥感 VQA 服务的运营方需要的是另一个量：哪些回答处于风险之中，以便在攻击发生之前把它们转交分析员或第二个模型。
+
+已有的可迁移性预测器是从攻击方的角度回答这一问题的。它们把迁移与源模型及源—目标相似性联系起来 \citep{Demontis2019Why,Liang2021Uncovering}，
+用替代集成对被攻击的样本排序 \citep{Levy2024Ranking}，或概括源编码器的谱敏感性 \citep{Zhang2025DISCO}。它们都需要源模型或被攻击的影像，而部署系统的防御方两者都没有。
+从防御方的角度看，低置信度能标记可能的错误 \citep{Hendrycks2017Baseline,Geifman2017Selective}，对随机噪声的鲁棒性与对抗鲁棒性相关 \citep{Fawzi2016Robustness,Gilmer2019Noise}；
+但部署模型的这类量能否对迁移攻击将翻转的回答排序，尚未被检验。
+
+对迁移翻转的一阶分析说明了为何仅依赖目标模型的筛查可行（图~\ref{fig:intro}）。当一个回答的决策裕度小于以下三者之积时，它就会翻转：目标模型的局部敏感性、
+经目标模型缩放后保留下来的扰动强度，以及扰动与目标模型敏感方向之间的对齐。只有对齐取决于未知的源模型。裕度和敏感性可以在任何攻击之前、仅在部署模型上度量。
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_introduction.pdf}
+  \caption{问题与方法。(a) 在一个开源 VLM（源模型）上构造的扰动，对某些影像和问题翻转了隐藏目标模型的回答，对另一些则没有。
+  (b) 源侧预测器对攻击者的模型打分，而防御方并不知道这个模型。(c) TFS 只查询部署模型，按脆弱性对问题—图像对排序，并在校准影像上冻结其设置。}
+  \label{fig:intro}
+\end{figure*}
+
+我们提出目标脆弱性筛查（TFS），它用部署 VLM 的两个分数按迁移风险对其问题—图像对排序：一是裕度分数（MS），即该模型的干净决策裕度，只需一次返回输出分数的查询；
+二是噪声探针分数（NP），即该模型在预期预算下对随机符号噪声的回答翻转率，只需黑盒查询。预算、裕度统计量和每个分数的方向在校准影像上选定，
+并在任何被筛查影像遭到攻击之前写入带哈希的只写一次文件。在关于 EarthVQA 场景的是/否问题上，用来自三个视觉编码器族的六个 VLM 和两类攻击进行检验，
+两个分数在 $24$ 个跨编码器配对的约一半上优于六个平凡基线中的最优者，而攻击者编码器的谱统计量在任何配对上都没有做到
+（图~\ref{fig:introdata}）。裕度分数还能推广到包括遥感 VLM 在内的留出模型；复核排在风险最高的 $20\%$ 问题—图像对，可找出约一半的迁移翻转。
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.62\linewidth]{figures/fig_intro_data.pdf}
+  \caption{TFS 与源侧谱预测器（SSP）的比较：各分数优于校准集所选最优平凡基线的模型配对比例（EarthVQA 和留出目标模型：Holm 校正后优越；
+  RSVQA-LR：增益的 $95\%$ 下界大于零；SSP 未在留出目标模型上计算）。柱上数字为配对数；数据来自表~\ref{tab:main} 和表~\ref{tab:heldout}。}
+  \label{fig:introdata}
+\end{figure}
+
+本文的贡献如下。
+\begin{itemize}
+  \item 提出 TFS：一种攻击前、与源模型无关的筛查方法，用部署 VLM 的干净裕度及其对预算匹配符号噪声的响应，按迁移风险对其问题—图像对排序，
+  所有设置都在筛查前校准并以哈希冻结（算法~\ref{alg:tfs}）。
+  \item 在评估前冻结的比较中，TFS 在 EarthVQA 上 $24$ 个跨编码器配对的约一半上优于最优平凡基线，而源侧谱预测器在任何配对上都没有做到；
+  这一结果在去掉接近随机水平的目标模型后、对照答案极性基线时、在地理隔离的 Sentinel-2 瓦片上、在 $4/255$ 下以及无标签时都成立，
+  对裕度分数而言，在留出的通用 VLM 和遥感 VLM 上也成立。
+  \item 根据对筛查为何有效的分析，提出分辨率匹配的噪声探针（NP-R）：目标模型的缩放会把原始分辨率上的噪声平均掉，因此 NP-R 在目标模型的输入网格上抽取噪声，
+  它是最强的黑盒分数。同一分析还表明，TFS 捕捉的是部署模型与源模型无关的脆弱性，它主导了跨编码器迁移；TFS 看不到主导同编码器攻击和迁移增强攻击的对抗对齐；
+  它对城市场景的排序好于农村场景。
+\end{itemize}

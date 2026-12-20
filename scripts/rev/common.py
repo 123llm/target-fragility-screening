@@ -12,6 +12,8 @@ New condition strings (all "<kind>:<source>:<eps>:s<seed>"):
   e2er:<lvlm>:<e>:s1      A-e2e regenerated with PGD seed 1 (seed retest of the end-to-end attack)
   encmi:<tower>:<e>:s0    A-enc with momentum and input diversity (transfer-enhanced variant)
   ensmi:<a>+<b>:<e>:s0    the same on the sum of the losses of two towers
+  randlf:r<side>:<e>:s<k> random sign drawn on the target input grid (side px), nearest-upsampled (R2, make_randlf.py)
+  gsdclean:d<f>:0:s0 / gsdrand:d<f>:<e>:s1 / gsdenc:<tower>~d<f>:<e>:s0   coarser-GSD images (R3, make_gsd.py)
 Frozen condition strings (clean, rand:<e>, enc:..., e2e:...) resolve to the frozen S9 cache and are read only.
 """
 from __future__ import annotations
@@ -29,7 +31,7 @@ import pipeline as P  # noqa: E402
 RES = ROOT / "results" / "R1"
 CACHE = ROOT / "data_derived" / "cache" / "R1"
 LOGS = ROOT / "logs" / "R1"
-NEW_KINDS = ("surenc", "sure2e", "randk", "e2er", "encmi", "ensmi")
+NEW_KINDS = ("surenc", "sure2e", "randk", "e2er", "encmi", "ensmi", "randlf", "gsdclean", "gsdrand", "gsdenc")
 _NEW = re.compile(r"^(" + "|".join(NEW_KINDS) + r"):([^:]+):(\d+):s(\d+)$")
 
 

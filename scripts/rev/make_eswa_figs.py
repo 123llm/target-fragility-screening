@@ -1,4 +1,4 @@
-"""Data figures of the ESWA manuscript (Times New Roman, 6 pt minimum text size).
+"""Data figures of the ESWA manuscript in the house style of the paper-writing skill.
 
 Runs the unchanged plotting code of scripts/make_figures.py (frozen figures n1_forest, d1_heatmap) and
 scripts/rev/make_eswa.py (post hoc figures decomposition, controls) with

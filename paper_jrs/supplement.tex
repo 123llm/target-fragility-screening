@@ -1,0 +1,51 @@
+% ============================================================================================================
+% Supplementary Materials (separate file). Build: pdflatex supplement; bibtex supplement; pdflatex supplement x2.
+% Labels of the main text are read from main.aux with the prefix M- (xr-hyper); main.tex reads S- labels from here.
+% ============================================================================================================
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,tabularx,multirow,adjustbox}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[square,numbers,sort&compress]{natbib}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue, filecolor=blue}
+\externaldocument[M-]{main}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\makeatletter\newcommand{\tablebody}[1]{\@@input #1 }\makeatother
+\setlength{\emergencystretch}{3em}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\input{numbers.tex}
+\input{numbers_r2.tex}
+\input{numbers_r3.tex}
+
+\title{Supplementary Materials for ``Which answers will a transferred adversarial attack flip? Target-fragility
+screening for vision-language question answering on remote sensing imagery''}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\onehalfspacing
+
+\input{supp/supp_front.tex}
+\clearpage
+\input{supp/supp_eswa_body.tex}
+\clearpage
+\input{supp/supp_r3.tex}
+
+\bibliographystyle{jrs}
+\bibliography{references}
+
+\end{document}

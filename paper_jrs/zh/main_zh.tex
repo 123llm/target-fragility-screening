@@ -1,0 +1,80 @@
+% ============================================================================================================
+% Journal of Remote Sensing 稿中文对照版（供作者阅读、批注；不用于投稿）。与英文版 ../main.tex 逐节对应：
+%   正文 sections/*.tex 为英文 ../sections/*.tex 的译文；数字来自 ../numbers.tex、../numbers_r2.tex 与 ../numbers_r3.tex（与英文版同一份），
+%   表格来自 tables/（scripts/rev/make_jrs_zh_tables.py），图为 figures/ 中的中文版。
+% 编译（XeLaTeX，MiKTeX）：scripts/rev/build_jrs_zh.ps1
+% 补充材料引用（\ref{E-S-...}）指向英文版补充材料 ../supplement.pdf 的编号。
+% ============================================================================================================
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setCJKmainfont{SimSun}[AutoFakeBold=2.5,AutoFakeSlant]
+\setCJKsansfont{SimHei}
+\setCJKmonofont{SimSun}
+\xeCJKsetup{CJKspace=false}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{array,booktabs,tabularx,multirow,adjustbox}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{lineno}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[square,numbers,sort&compress]{natbib}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue, filecolor=blue}
+\externaldocument[E-]{../main}
+\externaldocument[E-]{../supplement}
+\usepackage{authblk}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\makeatletter\newcommand{\tablebody}[1]{\@@input #1 }\makeatother
+\linespread{1.4}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\input{../numbers.tex}
+\input{../numbers_r2.tex}
+\input{../numbers_r3.tex}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\abstractname}{摘要}
+\floatname{algorithm}{算法}
+\algrenewcommand\algorithmicrequire{\textbf{输入：}}
+\algrenewcommand\algorithmicensure{\textbf{输出：}}
+\captionsetup{labelsep=space}
+
+\title{迁移对抗攻击会改变哪些回答？面向遥感影像视觉-语言问答的目标脆弱性筛查}
+\author[1]{Lemin Li}
+\author[1,*]{Yafei Song}
+\author[2,*]{Tianpeng Li}
+\author[2]{Manman Li}
+\author[3]{Fuyuan Xiao}
+\affil[1]{空军工程大学防空反导学院，西安 710051}
+\affil[2]{网络空间部队信息工程大学，郑州}
+\affil[3]{重庆大学大数据与软件学院，重庆 401331}
+\affil[*]{通信作者。电子邮箱：yafei\_song@163.com（Y.S.）；ltp19880812@126.com（T.L.）}
+\date{}
+
+\begin{document}
+\maketitle
+\linenumbers
+
+\input{sections/abstract.tex}
+\input{sections/introduction.tex}
+\input{sections/related.tex}
+\input{sections/method.tex}
+\input{sections/experiments.tex}
+\input{sections/discussion.tex}
+\input{sections/conclusion.tex}
+\input{sections/back.tex}
+
+\bibliographystyle{../jrs}
+\bibliography{../references}
+
+\end{document}

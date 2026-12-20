@@ -104,6 +104,9 @@ def main():
     if a.target == "internvl25":   # held-out fourth-family target (scripts/rev/internvl_target.py)
         import internvl_target
         internvl_target.register()
+    if a.target in ("qwen25vl", "earthdial", "earthdial_sw", "geochat_sw", "vhm"):   # R2/R3 targets (new_targets.py)
+        import new_targets
+        new_targets.register()
     m = lvlm.load(a.target)
     if a.verify and not res:
         verify(m, a.target, jobs[0][0], jobs[0][1], a.verify)

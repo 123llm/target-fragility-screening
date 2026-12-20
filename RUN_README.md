@@ -1,6 +1,6 @@
 # RUN_README — pre-registered study "image-level transfer predictability" (R1)
 
-This file describes how to run the formal experiments from a clean start.
+This file lets another agent run the formal experiments **without reading the conversation history**.
 The study design is frozen in `configs/preregistration.yaml` (read-only) and `DECISIONS.md` (sections P, F, F4–F6).
 **Do not change any frozen choice.** If something cannot be run as specified, stop and report — never improvise.
 

@@ -1,0 +1,124 @@
+% ============================================================================================================
+% Supplementary section: revision analyses (post hoc; results/R1/r3.json, tables/r3_*.tex)
+% ============================================================================================================
+\section{Revision analyses}
+\label{S-sec:r3}
+
+All analyses of this section were defined after the frozen evaluation. They use the frozen decision rule of
+Section~\ref{M-subsec:setup} of the main text, with selections made on the calibration split and a Holm correction
+within each analysis, unless stated otherwise.
+
+\subsection{Answer-polarity baseline}
+The share of Yes among the clean-correct evaluation answers of an image was added to the six trivial baselines before
+the calibration selection. Table~\ref{S-tab:polarity} gives, for every cross-encoder pair, the absolute rank correlation
+of this share with the flip rate, the selected best baseline and the verdicts of MS and NP against it.
+
+\begin{table}[h]
+\centering
+\caption{Answer-polarity baseline on the $24$ cross-encoder pairs (EarthVQA, $16/255$). S / N / I: superior, no
+increment, inconclusive.}
+\label{S-tab:polarity}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\tablebody{tables/r3_polarity.tex}
+\end{tabular*}
+\end{table}
+
+\subsection{Question-level trivial rankings}
+Each clean-correct evaluation question of an image is a question--image pair. The trivial rankings use only the
+answer and the question type: whether the correct answer is Yes, the calibration flip rate of the question type and the
+calibration flip rate of the combination of question type and answer, estimated on the calibration split of each pair.
+The best trivial ranking of a pair is chosen on the evaluation split, which favours the baselines. Intervals of the
+differences in capture at $20\%$ and in AUROC come from $1000$ image-bootstrap replicates that resample whole images
+(Table~\ref{S-tab:qlevel}).
+
+\begin{table}[h]
+\centering
+\caption{Question-level screening on the $24$ cross-encoder pairs (EarthVQA, $16/255$): median capture of the flips at a
+review budget of $20\%$, median AUROC, and number of pairs in which the ranking exceeds the best trivial ranking with a
+$95\%$ image-bootstrap interval above zero.}
+\label{S-tab:qlevel}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\tablebody{tables/r3_qlevel.tex}
+\end{tabular*}
+\end{table}
+
+\subsection{Same-encoder pairs}
+The $12$ same-encoder pairs are the encoder-level attacks from each target's own encoder and the end-to-end attacks from
+the source VLM of the target's encoder family, including the source VLM itself (attacked on design questions and
+evaluated on disjoint questions). Table~\ref{S-tab:sameenc} gives the per-pair results.
+
+\begin{table}[h]
+\centering
+\caption{Same-encoder pairs (EarthVQA, $16/255$; Holm correction over the $24$ tests).}
+\label{S-tab:sameenc}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\tablebody{tables/r3_sameenc.tex}
+\end{tabular*}
+\end{table}
+
+\subsection{Ties at $4/255$}
+At $4/255$ many images have no flip. Table~\ref{S-tab:ties} gives the share of such images, the AUROC with which each
+signed score separates images with at least one flip from images without, and the verdicts of MS and NP when the
+selection and the test are restricted to images with at least one flip.
+
+\begin{table}[h]
+\centering
+\caption{Ties at $4/255$ on the $24$ cross-encoder pairs (EarthVQA). Verdicts: test restricted to images with at least
+one flip.}
+\label{S-tab:ties}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\tablebody{tables/r3_ties.tex}
+\end{tabular*}
+\end{table}
+
+\subsection{Remote sensing VLMs with their authors' prompts}
+EarthDial was queried with its authors' instruction ``Answer the question using a single word.'' and GeoChat with
+``Answer the question using a single word or phrase.'' appended to the question, on the first $100$ calibration images
+of EarthVQA ($\kEdSwN{}$ answers). EarthDial reached an accuracy of \kEdSwAcc{} with a yes rate of \kEdSwYes, and GeoChat
+\kGcSwAcc{} with \kGcSwYes; both remain below the majority rate of \nMajorityRate.
+
+\subsection{Ground sampling distance}
+The first $300$ EarthVQA evaluation images ($1024^2$ pixels at $0.3$\,m) were box-averaged by factors of $2$ and $4$
+($512^2$ pixels at $0.6$\,m and $256^2$ pixels at $1.2$\,m) and rounded to 8 bits, which approximates a larger detector
+footprint over the same ground. On the coarser images the clean queries, the sign-noise probe (seed $1$) and the
+encoder-level attacks ($16/255$, same settings and seeds as in the main text) were recomputed at the coarser native
+resolution; the targets read these files through their own preprocessing. Table~\ref{S-tab:gsd} reports medians over
+the $12$ cross-encoder pairs of the encoder-level attacks; the $95\%$ intervals per pair are in \texttt{results/R1/r3.json} of the released code. This
+analysis is post hoc and uses no decision rule.
+
+\begin{table}[h]
+\centering
+\caption{Ground sampling distance (EarthVQA, first $300$ evaluation images, encoder-level attacks at $16/255$). Flip
+rates: median over pairs of the mean flip rate under the attack and under the sign-noise probe. Score columns: median
+$|\rho_S|$ with the attack flip rate.}
+\label{S-tab:gsd}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\tablebody{tables/r3_gsd.tex}
+\end{tabular*}
+\end{table}
+
+\subsection{VHM and remote sensing VLMs on RSVQA-LR}
+VHM-7B \citep{Pang2025VHM} was taken from the language-model checkpoint and the separately released vision tower linked
+from its authors' repository, both checked against their SHA-256 sums, and converted to the LLaVA-1.5 layout of the Transformers library; the
+conversion asserted that every tensor of both checkpoints was loaded. VHM is queried with its training template, the
+same yes/no suffix and the same NF4 deployment as LLaVA-1.5. On the first $100$ calibration images its accuracy was
+$0.791$ against a majority rate of $0.616$, which passed the health gate.
+
+EarthDial and VHM were also evaluated on RSVQA-LR: the baseline and the margin statistic were selected on the $118$
+calibration tiles, and the tests used the first $300$ evaluation tiles, the three encoder-level sources and Holm
+correction within each target (Table~\ref{S-tab:rsqa}).
+
+\begin{table}[h]
+\centering
+\caption{EarthDial and VHM on RSVQA-LR (first $300$ evaluation tiles, $16/255$). Verdicts as in Table~\ref{M-tab:main}.}
+\label{S-tab:rsqa}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\tablebody{tables/r3_rsqa.tex}
+\end{tabular*}
+\end{table}

@@ -1,0 +1,296 @@
+% ============================================================================================================
+% IV. Experiments. Frozen: results/S10 (numbers.tex). Post hoc: results/R1 (numbers_r2.tex, numbers_r3.tex,
+% tables/jrs_*.tex). Every post hoc analysis is labelled as such in the text or the caption.
+% ============================================================================================================
+% 实验（英文版 ../../sections/experiments.tex 的译文）
+\section{实验}
+\label{sec:experiments}
+
+\subsection{实验设置}
+\label{subsec:setup}
+
+\subsubsection{数据集}
+EarthVQA \citep{Wang2024EarthVQA} 是主数据集。其影像为 $1024\times1024$ 像素的红—绿—蓝瓦片，地面采样距离（GSD）为 $0.3$\,m，
+来自 LoveDA 土地覆盖数据集 \citep{Wang2021LoveDA}，覆盖中国南京、常州和武汉的城市与农村地区，并带有七类土地覆盖的像素级掩膜。
+我们使用两种判断类问题中的是/否问题，即基础判断（例如是否有建筑）和基于推理的判断（例如水体旁边是否有道路），并把计数、面积区间和城乡问题作为次要任务。
+用带随机种子的置换把 $1669$ 幅验证集影像切分为预实验块（前 $300$ 幅，不参与任何检验）、校准集（$300$ 幅）和评估集（$1069$ 幅；农村场景 $\jRural{}$ 幅、城市场景 $\jUrban{}$ 幅）。
+为改变 GSD，还把前 $300$ 幅评估影像按 $2$ 倍和 $4$ 倍做了盒式下采样（$0.6$\,m 和 $1.2$\,m），并在下采样后的影像上重新计算了攻击（事后分析）。
+
+RSVQA-LR \citep{Lobry2020RSVQA} 是次要数据集。其 $772$ 个 $256\times256$ 像素的瓦片是荷兰上空 $10$\,m 分辨率 Sentinel-2 影像的红—绿—蓝合成，问题由 OpenStreetMap 生成。
+由于相邻瓦片共享景观，若两个瓦片的覆盖范围在外扩半径为 $r$ 的缓冲区后相交，则称二者冲突；校准集和评估集都是冲突图中完整连通分量的并集，
+取 $r=5$\,km 得到 $118$ 个校准瓦片和 $654$ 个评估瓦片，二者最小地面间距 $5.07$\,km。两个数据集在传感器、GSD（相差约 $33$ 倍）、景观和大洲上都不同。
+
+\subsubsection{目标模型与攻击}
+六个冻结的目标模型是 LLaVA-1.5-7B \citep{Liu2024LLaVA15}、以 Vicuna-7B 为语言模型的 InstructBLIP \citep{Dai2023InstructBLIP}、分别以 OPT-2.7B 和 FlanT5-XL 为语言模型的 BLIP-2 \citep{Li2023BLIP2}、
+MiniGPT-v2 \citep{Chen2023MiniGPTv2} 和 Qwen2-VL-7B-Instruct \citep{Wang2024Qwen2VL}（表~\ref{tab:targets}）。它们覆盖 EVA ViT-g、CLIP ViT-L/14 和 Qwen2-VL 视觉 Transformer（QwenViT）三个视觉编码器族，
+因此 EarthVQA 上有 $24$ 个跨编码器配对，构成主配对集。留出目标模型在冻结评估之后加入：InternVL2.5-8B \citep{Chen2024InternVL25}，属于第四个编码器族；
+Qwen2.5-VL-7B-Instruct \citep{Bai2025Qwen25VL}，其重新设计的视觉 Transformer 是 QwenViT 源模型的后继；以及遥感 VLM EarthDial-4B \citep{Soni2025EarthDial} 和 VHM-7B
+\citep{Pang2025VHM}，前者基于 InternVL2 主干，后者基于 LLaVA-1.5，其 CLIP 编码器在遥感影像上做了进一步预训练。为放入一块 $16$\,GB GPU，$7$--$8$B 参数的语言模型
+量化为 $4$ 位 NF4、以 $16$ 位计算；视觉编码器和连接器保持全精度。每个目标模型使用固定的是/否提示（使用其聊天模板，并附 ``Answer with yes or no.''）、
+贪心解码，最多生成四个新词元；回复按第一个字母单词解析。
+
+\begin{table*}[t]
+\centering
+\caption{EarthVQA 评估集上的目标模型。准确率：评估是/否问题上的合并干净准确率（多数类答案“否”：\nMajorityRate）。独立作答：以目标模型的“是”比例、
+与影像无关地回答“是”的作答者的准确率。排除：干净正确问题少于五个的影像比例。留出目标模型在冻结评估之后加入。}
+\label{tab:targets}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
+\toprule
+目标模型 & 视觉编码器（输入） & 准确率 & 独立作答 & “是”比例 & 排除 & RSVQA-LR 准确率 \\
+\midrule
+LLaVA-1.5 & CLIP ViT-L/14 ($336^2$) & 0.687 & 0.489 & 0.549 & 0.002 & 0.629 \\
+InstructBLIP & EVA ViT-g ($224^2$) & 0.616 & 0.463 & 0.659 & 0.008 & 0.604 \\
+BLIP-2 OPT & EVA ViT-g ($224^2$) & 0.408 & 0.485 & 0.565 & 0.265 & 0.590 \\
+BLIP-2 T5 & EVA ViT-g ($224^2$) & 0.671 & 0.542 & 0.321 & 0.008 & 0.568 \\
+MiniGPT-v2 & EVA ViT-g ($448^2$) & 0.736 & 0.531 & 0.368 & 0.001 & 0.605 \\
+Qwen2-VL & QwenViT ($448^2$) & 0.734 & 0.501 & 0.497 & 0.001 & 0.649 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{留出目标模型}} \\
+InternVL2.5 & InternViT-300M ($448^2$) & 0.696 & 0.487 & 0.554 & 0.001 & 0.694$^{a}$ \\
+Qwen2.5-VL & Qwen2.5 ViT ($448^2$) & 0.778 & 0.519 & 0.417 & 0.000 & 0.663$^{a}$ \\
+EarthDial & InternViT-300M ($448^2$) & 0.550 & 0.429 & 0.807 & 0.019 & 0.943$^{a}$ \\
+VHM & CLIP ViT-L/14 ($336^2$) & 0.779 & 0.531 & 0.365 & 0.000 & 0.800$^{a}$ \\
+\bottomrule
+\end{tabular*}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize $^{a}$ RSVQA-LR 评估集的前 $300$ 个瓦片。}
+\end{table*}
+
+所有攻击都使用带梯度符号的投影梯度下降 \citep{Madry2018PGD}：$20$ 步、步长 $\epsilon/4$、均匀随机起点，每步后投影到 $\epsilon$ 球和 $[0,1]$，并取整到 8 位网格。
+各模型的缩放、裁剪和归一化被实现为可微张量运算，与模型自身的预处理相差不超过 $2\times10^{-5}$ 个 8 位灰度级；被攻击的影像保存为 8 位文件，每个目标模型通过自身的预处理读取。
+编码器级攻击仿照 VEAttack \citep{Mei2025VEAttack}：其源模型是一个视觉编码器，最小化扰动影像与干净影像 $N$ 个视觉词元之间的平均余弦相似度
+\begin{equation}
+  \mathcal L_{\mathrm{enc}}(\tilde x)=\frac1N\sum_{n=1}^N\cos\!\left(h_s(\tilde x)_n,\,h_s(x)_n\right),
+  \label{eq:lenc}
+\end{equation}
+不需要任何问题信息。端到端攻击仿照 Robust CLIP 的无目标损失 \citep{Schlarmann2024RobustCLIP}：每个编码器族取一个 VLM 作为源模型（BLIP-2 OPT、LLaVA、Qwen2-VL），
+在设计问题上最大化正确答案首词元的平均交叉熵
+\begin{equation}
+  \mathcal L_{\mathrm{e2e}}(\tilde x)=\frac{1}{|Q_{\mathrm d}(x)|}\sum_{q\in Q_{\mathrm d}(x)}
+  -\log \pi_s\!\left(\tau(q)\mid\tilde x,q\right),
+  \label{eq:le2e}
+\end{equation}
+其中 $\tau(q)$ 是干净分数最高的正确答案表面形式。由于设计问题与评估问题不相交，即使对源模型本身，结果也度量的是向未见问题的迁移。
+事后，在前 $300$ 幅评估影像上，对每个编码器和三种双编码器集成，用动量 \citep{Dong2018MIFGSM} 和输入多样性 \citep{Xie2019DIFGSM}（MI-DI）重复了编码器级攻击。
+
+\subsubsection{对比的预测器与基线}
+源侧谱预测器 SSP 概括源编码器的谱敏感性 \citep{Zhang2025DISCO}：设 $f_s(x)$ 为池化特征、$J_s$ 为其关于原始像素的雅可比矩阵，其变体为 $\sigma_{\max}(J_s)$、
+白化后的 $\sigma_{\max}(P_sJ_s)$ 和 $\|J_s\|_F$，由 Gram 矩阵 $J_sJ_s^\top$ 精确计算（补充材料第~\ref{E-S-sec:gram}~节）。冻结比较还包括六个平凡基线：
+灰度影像的标准差和拉普拉斯能量；源特征范数、特征范数平方之梯度的 $\ell_1$ 范数以及源模型在符号噪声下的词元漂移；以及干净准确率 $|C_t(x)|/|Q_{\mathrm e}(x)|$。
+对每个配对，在校准集上选出最优基线 $b^\ast_p=\arg\max_b|\rho_S(b,y_p)|$。由于“是”回答比“否”回答翻转更频繁，事后加入了第七个基线，即影像正确答案中“是”的比例，用于度量答案极性。
+在问题级，TFS 与三个平凡排序比较：正确答案是否为“是”、问题类型的校准翻转率，以及问题类型与答案组合的校准翻转率。事后，TFS 还与正确答案的平均二类置信度和平均二元熵（二者是检测可能错误的常用指标 \citep{Hendrycks2017Baseline,Geifman2017Selective}）
+以及问题类型先验作了比较；MS 与 NP 的秩平均和 NP-R 作为 TFS 的消融。
+补充材料表~\ref{E-S-tab:access} 列出了每个量所需的信息、目标模型访问方式和代价。
+
+\subsubsection{评估协议与统计方法}
+在评估集上，检验统计量是增益
+\begin{equation}
+  g_{f,p}=\left|\rho_S\!\left(f^\ast_p,y_p\right)\right|-\left|\rho_S\!\left(b^\ast_p,y_p\right)\right|,
+  \label{eq:gain}
+\end{equation}
+并用 $2000$ 次影像自助法重抽样给出 $95\%$ 百分位区间 $[L,U]$。取界值 $\delta=0.10$：若 $U<\delta$，配对为\emph{无增量} \citep{Lakens2017Equivalence}；
+若 $L>0$ 且在 $72$ 个 SSP、MS、NP 检验上经 Holm 校正的单侧自助法 $p$ 值小于 $0.05$，配对为\emph{优于}；否则为\emph{不确定}。
+协议在评估前冻结并记录哈希，它把假设 N1 表述为零结论：若可靠配对中至少一半为无增量且没有配对为优于，则该预测器族没有可检测的增量。
+两项检查用于限定结论：N2 检查目标模型自身编码器特征的漂移能否解释其翻转，N3 检验攻击随机种子之间和问题折半之间的可重复性；可靠性上界低于 $0.30$ 的配对被标记。
+统计单位是影像（RSVQA-LR 为瓦片的连通分量）；$24$ 个配对共享目标模型，因此逐个报告、不合并。评估前的一次模拟运行把一个植入的有信息预测器在全部 $24$ 个配对上判为优于，
+把一个纯噪声预测器判为无增量。
+
+只有六个冻结目标模型在 EarthVQA 和 RSVQA-LR 上、冻结预算下的 N1、N2 和 N3 检验是冻结结论。其余内容，即留出目标模型、第二个预算、无标签版本、极性基线和问题级基线、
+基于置信度的检测指标、消融、GSD 变体、同编码器检验和机理分析，都是在冻结评估之后定义的，属于事后分析；事后检验使用同样的判定规则并在每项分析内做 Holm 校正，或在注明处报告不做多重校正的区间。
+为便于实际使用，我们报告捕获曲线：按某个分数排序后，前 $k$ 比例的影像或问题—图像对中包含的迁移翻转占该配对全部迁移翻转的比例；随机顺序捕获 $k$。
+机理分析使用每个攻击扰动的匹配替代扰动，由迭代幅度调整傅里叶变换计算 \citep{Schreiber1996Surrogate}：替代扰动保留扰动的范数、逐通道数值直方图和功率谱，并把其空间相位随机化；
+按式~(\ref{eq:firstorder})，替代扰动保留有效强度、破坏对抗对齐（补充材料第~\ref{E-S-sec:analysis}~节）。
+
+\subsubsection{实现细节}
+所有查询和攻击都在一块 RTX 4080 GPU（$16$\,GB）上运行。校准预算网格为 $\mathcal E=\{1,2,4,8,12,16\}/255$，筛查预算按第~\ref{subsec:calib}~节的规则选择，
+NP 使用固定随机种子的 $K=1$ 次抽样。新的查询在每个目标模型的 $12$ 幅重查影像上复现了所有存档答案。更多细节，包括 SSP 精确 Gram 矩阵的计算代价，见补充材料第~\ref{E-S-sec:impl}~节。
+
+\subsection{与已有预测器的比较}
+\label{subsec:main}
+
+\subsubsection{冻结比较}
+六个目标模型在校准集上都通过了健康规则。平均校准翻转率不低于 $0.10$ 的配对比例从 $1/255$ 和 $2/255$ 时的 $0$，增加到 $4$、$8$、$12$、$16/255$ 时的 $0.167$、$0.333$、$0.625$ 和 $0.708$
+（补充材料图~\ref{E-S-fig:calib}）；没有预算达到所要求的 $75\%$，因此 $\epsilon^\ast=16/255$，即网格中的最大预算。两个 TFS 分数在约一半的跨编码器配对上优于最优平凡基线，
+而源侧预测器在任何配对上都没有做到（表~\ref{tab:main} 第一行和图~\ref{fig:n1}）。MS 在 $24$ 个配对中的 \nSupThree{} 个上判为优于，NP 在 \nSupFour{} 个上判为优于，
+而在 \nUnflThree{} 个可靠配对中只有 \nUnflNoIncThree{} 个和 \nUnflNoIncFour{} 个为无增量，因此冻结的零结论 N1 对两个分数都被撤回。
+所选裕度统计量与翻转率的 $|\rho_S|$ 在 $0.157$ 到 $0.370$ 之间（中位数 \jFzFThreeRho），噪声翻转率的 $\rho_S$ 在 $0.152$ 到 $0.471$ 之间（中位数 \jFzFFourRho），
+两个分数在给定基线后的偏相关在全部 $24$ 个配对上都排除了零。SSP 在任何配对上都没有优于基线：每个配对上 $|\rho_S(f^\ast_p,y_p)|\le0.154$，
+其谱统计量与源梯度范数（本身就是基线之一）秩共线（补充材料表~\ref{E-S-tab:f1collin}）。若按算法~\ref{alg:tfs} 的做法，在校准集上固定每个分数和基线的方向，
+带符号增益给出同样的结论（MS、NP 和 SSP 分别有 \nSignedSupThree{}、\nSignedSupFour{} 和 \nSignedSupOne{} 个配对为优于；补充材料表~\ref{E-S-tab:signed}）。
+
+\begin{table*}[t]
+\centering
+\caption{TFS 与源侧谱预测器 SSP 相对于校准集选出的最优平凡基线的比较。优 / 无 / 不定：优于、无增量和不确定的配对数（界值 $\delta=0.10$；每行内做 Holm 校正）。
+只有第一行是冻结比较；其余各行为事后分析。除另有说明外均为跨编码器配对。}
+\label{tab:main}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\tablebody{tables/jrs_main.tex}
+\end{tabular*}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize $^{a}$ 结果变量：干净答案的改变；分数用干净答案代替标签；基线和裕度统计量在校准集上重新选择。$^{b}$ 在校准选择之前把正确答案中“是”的比例加入基线。
+$^{c}$ 预算、基线和裕度统计量在校准集上以 $4/255$ 选择；噪声探针为 $4/255$。$^{d}$ 选择和检验相同，但只限于至少有一次翻转的影像。
+$^{e}$ 增益区间下界为正的编码器级配对数（不做多重校正）。}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/n1_forest.pdf}
+\caption{EarthVQA 上 $16/255$ 的冻结比较 N1。$24$ 个跨编码器配对中所选分数相对校准集所选基线的增益及其 $95\%$ 影像自助法区间。实线：$g=0$；虚线：界值 $\delta=0.10$。
+标记形状表示 Holm 校正后的冻结结论；阴影行是 N3 标记为不可靠的配对。}
+\label{fig:n1}
+\end{figure*}
+
+\subsubsection{比较结果的稳健性}
+这一结果不依赖于两个接近随机水平的目标模型：去掉未超过多数类比例的 InstructBLIP 和 BLIP-2 OPT 后，在剩下的 $16$ 个配对中 MS 有 \jNcFThreeS{} 个、NP 有 \jNcFFourS{} 个为优于，
+而 SSP 在全部 $16$ 个上判为无增量（表~\ref{tab:main}）。
+它也不需要答案标签：在无标签版本中，MS 在 \jLfSThree{} 个配对上、NP 在 \jLfSFour{} 个配对上判为优于（$|\rho_S|$ 中位数分别为 \jLfRhoThree{} 和 \jLfRhoFour，最优基线为 \jLfRhoB）。
+
+答案极性不能解释这两个分数。影像正确答案中“是”的比例与翻转率相关（$|\rho_S|$ 中位数 \kPolRhoYes），并在 $24$ 个配对中的 \kPolNYes{} 个上被选为最优基线。
+把它加入基线后，MS 和 NP 仍分别在 \kPolSThree{} 个和 \kPolSFour{} 个配对上判为优于，二者在给定“是”比例后与翻转率的偏相关（$|\rho_S|$ 中位数 \kPolPartThree{} 和 \kPolPartFour）
+与原始相关（\kPolRhoThree{} 和 \kPolRhoFour）几乎相同。
+
+在 $4/255$ 这一在原始分辨率下难以察觉扰动的预算下，跨编码器攻击翻转了干净正确回答的中位数 \jEpsFlip{}（\jEpsFlipLo--\jEpsFlipHi），有 \kTieZeroLo--\kTieZeroHi{}
+的影像（中位数 \kTieZero）没有任何翻转。在该预算下于校准集上重新选择预算、基线和裕度统计量后，MS 在 $24$ 个配对中的 \jEpsSThree{} 个上、NP 在 \jEpsSFour{} 个上判为优于，
+$|\rho_S|$ 中位数为 \jEpsRhoThree{} 和 \jEpsRhoFour，最优基线为 \jEpsRhoB。大量并列的零值影响了这一结果。两个分数都能区分至少有一次翻转的影像与没有翻转的影像
+（AUROC 中位数：MS 为 \kTieAucThree，NP 为 \kTieAucFour，最优基线为 \kTieAucB），但在至少有一次翻转的影像中，两个分数在任何配对上都未判为优于
+（在 \kTiePosPairs{} 个配对中分别有 \kTiePosNThree{} 个和 \kTiePosNFour{} 个为无增量）。因此在小预算下，TFS 指出的是哪些影像会受到影响，而不是其中会有多少回答被翻转。
+
+在 $654$ 个地理隔离的 RSVQA-LR 评估瓦片上（它们来自另一种传感器、分辨率和大洲），NP 在全部 $12$ 个编码器级配对上、MS 在 $8$ 个配对上的增益下界大于零，而任何 SSP 变体都没有
+（表~\ref{tab:main}；补充材料图~\ref{E-S-fig:rsvqa}）。评估瓦片构成 \nRsComp{} 个地理连通分量，去掉最大的一个（占瓦片的 \nRsLargestShare）后，
+$36$ 个配对—预测器族组合中有 \nRsChanged{} 个的分类发生变化。
+
+\subsubsection{留出目标模型与遥感 VLM}
+表~\ref{tab:heldout} 把冻结流程应用于未参与任何设计决策的模型，选择在每个新目标模型的校准集上进行。在 InternVL2.5、Qwen2.5-VL、EarthDial 和 VHM 的 \jHeldPairs{} 个配对中，
+MS 在 \jHeldSThree{} 个上优于最优平凡基线，冻结的 NP 在 \jHeldSFour{} 个上，NP-R 在 \jHeldSLf{} 个上；加入极性基线后，MS 仍在 \kPolHeldSThree{} 个上判为优于。
+在编码器不属于三个族中任何一个的 InternVL2.5 上，MS 在 $6$ 个配对中的 \nIvSupThree{} 个上判为优于，而冻结的 NP 在任何配对上都未判为优于。
+在 Qwen2.5-VL 上，MS 在 $6$ 个配对中的 \jQfSThree{} 个、NP 在 \jQfSFour{} 个、NP-R 在全部 \jQfSLf{} 个上判为优于。
+
+遥感 VLM EarthDial 只正确回答了 \jEdAcc{} 的 EarthVQA 评估问题，低于多数类比例，因为它对 \jEdYes{} 的问题回答“是”。在前 $100$ 幅校准影像上，
+其作者给出的单词作答指令没有改变这一点（准确率 \kEdSwAcc，“是”比例 \kEdSwYes），GeoChat 的指令用于 GeoChat 时也是如此（\kGcSwAcc{} 和 \kGcSwYes；补充材料第~\ref{E-S-sec:geochat}~节）。
+尽管如此，在 EarthDial 上 MS 在全部 \jEdSThree{} 个配对上判为优于（$|\rho_S|$ 中位数 \jEdRhoThree），而冻结的 NP 在 \jEdSFour{} 个、NP-R 在 \jEdSLf{} 个上判为优于；
+单次噪声抽样改变的回答太少，不足以排序（翻转率中位数 \jEdRand）。由于对偏向回答“是”的目标模型而言，“是”比例是一个强基线（$|\rho_S|$ 中位数 \kPolEdRhoYes），
+加入它之后，MS 在 $6$ 个配对中的 \kPolEdSThree{} 个上仍为优于。
+在前 $300$ 个 RSVQA-LR 评估瓦片上，EarthDial 正确回答了 \kRqEdAcc{} 的问题，远高于其他任何目标模型（表~\ref{tab:targets}），这说明此类问题很可能在它的指令微调数据中。
+编码器级攻击翻转了它 \kRqEdFlipLo--\kRqEdFlipHi{} 的正确回答，不多于符号噪声探针（\kRqEdRand）；NP 在全部 \kRqEdSFour{} 个配对上判为优于（$|\rho_S|$ 中位数 \kRqEdRhoFour），而 MS 在全部 \kRqEdIThree{} 个配对上都不确定（补充材料表~\ref{E-S-tab:rsqa}）。
+
+VHM 用关于不存在目标的问题训练过，没有偏向回答“是”：它正确回答了 \jVhAcc{} 的 EarthVQA 评估问题，“是”比例为 \jVhYes。
+MS 在它 $6$ 个配对中的 \jVhSThree{} 个上判为优于（$|\rho_S|$ 中位数 \jVhRhoThree），NP 在 \jVhSFour{} 个、NP-R 在 \jVhSLf{} 个上判为优于；加入极性基线后，MS 和 NP 仍分别在 \kPolVhSThree{} 个和 \kPolVhSFour{} 个上判为优于。
+VHM 的编码器从 LLaVA-1.5 的 CLIP ViT-L/14 权重出发，因此 CLIP 和 LLaVA 两个源接近同编码器配对。它们翻转的回答最多（最高 \jVhFlipHi），也正是 NP 无增量的两个配对，与同编码器检验的结果一致（第~\ref{subsec:mechanism}~节）；MS 在这两个配对上都判为优于。
+在前 $300$ 个 RSVQA-LR 评估瓦片上（准确率 \kRqVhAcc），$3$ 个编码器级配对中 MS 在 \kRqVhSThree{} 个、NP 在 \kRqVhSFour{} 个上判为优于（补充材料表~\ref{E-S-tab:rsqa}）。
+
+\begin{table*}[t]
+\centering
+\caption{留出目标模型（事后分析；在每个目标模型的校准集上选择，冻结的判定规则，每个目标模型内做 Holm 校正）。翻转率：$16/255$ 下六个跨编码器源的范围；
+随机：符号噪声探针下翻转率的中位数。优 / 无 / 不定同表~\ref{tab:main}。}
+\label{tab:heldout}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccccc@{}}
+\tablebody{tables/jrs_heldout.tex}
+\end{tabular*}
+\end{table*}
+
+\subsubsection{与基于置信度的错误检测指标的比较}
+裕度分数是部署模型的一种置信度分数，检测可能错误的常用置信度指标对翻转的排序效果相近（表~\ref{tab:alt}）。正确答案的平均二类置信度是裕度的平滑变换，其 $|\rho_S|$ 中位数为 \jAltRhoConf，
+在 $24$ 个配对中的 \jAltLConf{} 个上增益下界为正，MS 为 \jFzFThreeRho{} 和 \jFzFThreeLpos；平均熵略差。在校准翻转上学到的问题类型先验很弱（\jAltRhoPrior）。
+这些检测指标和 MS 一样需要一次干净查询；噪声探针是 TFS 中只凭回答就能工作的部分。
+
+\begin{table}[t]
+\centering
+\caption{EarthVQA 上 $16/255$ 时 $24$ 个跨编码器配对的目标侧分数：与翻转率的绝对秩相关的中位数，以及相对校准集所选基线的增益 $95\%$ 下界为正的配对数（不做多重校正）。横线以下的分数为事后加入。}
+\label{tab:alt}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llcc@{}}
+\tablebody{tables/jrs_alt.tex}
+\end{tabular*}
+
+\smallskip
+\parbox{\columnwidth}{\footnotesize $^{a}$ 在干净正确问题上对裕度的二类 softmax 及其二元熵取平均。$^{b}$ 影像所含问题类型的平均校准翻转率。$^{c}$ 在目标模型输入网格的每个像素上抽取一个符号，再上采样到原始分辨率。}
+\end{table}
+
+\subsection{消融与分析}
+\label{subsec:analysis}
+
+\subsubsection{筛查的消融}
+\label{subsec:ablation}
+冻结评估之后，在 EarthVQA 上 $16/255$ 的 $24$ 个跨编码器配对上改变了 TFS 的三项设计（表~\ref{tab:main} 和表~\ref{tab:alt}）。
+按配对选择裕度统计量并非必要：所有配对使用同一统计量时，裕度中位数在 \jFixMedS{} 个配对上、最小裕度在 \jFixMinS{} 个配对上判为优于，校准选择的统计量为 \nSupThree{} 个。
+合并两个分数有帮助：二者的秩平均 $|\rho_S|$ 中位数为 \jAltRhoRank{}，在 \jAltLRank{} 个配对上增益下界为正，MS 为 \jFzFThreeRho{} 和 \jFzFThreeLpos{}，NP 为 \jFzFFourRho{} 和 \jFzFFourLpos{}，
+因此两个分数度量的是目标模型脆弱性中部分不同的方面。噪声的分辨率影响最大。在原始分辨率上抽取的符号噪声大多被目标模型的缩放平均掉（第~\ref{subsec:mechanism}~节）；
+在目标模型的输入网格上抽取噪声（NP-R）使探针的翻转率提高了中位数 \jLfRandRatio{} 倍，并得到单项最强的分数：$|\rho_S|$ 中位数为 \jAltRhoLf，
+在 $24$ 个配对中的 \jAltLLf{} 个上增益下界为正，而且只需黑盒查询。在留出目标模型上，NP-R 在 \jHeldPairs{} 个配对中的 \jHeldSLf{} 个上判为优于，NP 为 \jHeldSFour{} 个（表~\ref{tab:heldout}）。
+
+\subsubsection{问题级筛查}
+迁移风险在同一影像的不同问题之间的差异大于在影像之间的差异：同一影像不同问题的翻转只有弱相关（影像内相关 \nIccLo--\nIccHi）。在影像级，按 MS 或 NP 排在风险最高的 $20\%$ 影像
+包含了全部迁移翻转的中位数 \jCapTwentyThree{} 和 \jCapTwentyFour，而最优基线为 \jCapTwentyB，随机顺序为 $0.20$（图~\ref{fig:capture}a）。在问题—图像对层面，
+迁移攻击翻转了 \jQBaseLo--\jQBaseHi{} 的干净正确回答；复核干净裕度最小的 $20\%$ 问题—图像对可捕获 \kQMarginCap{} 的翻转，先复核在一次噪声查询下翻转的回答、
+再按裕度复核其余回答可捕获 \kQRtmCap{}（图~\ref{fig:capture}b）。最强的平凡排序在 $24$ 个配对中的 \kQTypeAnsBest{} 个上是问题类型与答案组合的校准翻转率，
+它捕获 \kQTrivCap{}（AUROC 中位数 \kQTrivAuc）；仅按答案是否为“是”排序捕获 \kQYesCap。裕度排序的 AUROC 中位数为 \kQMarginAuc{}（$95\%$ 区间半宽的中位数 \kQMarginAucHalf），
+在 $24$ 个配对中的 \kQMarginAucN{} 个上其 AUROC 超过最优平凡排序，且影像自助法区间大于零；组合排序在 \kQRtmCapN{} 个配对上捕获的翻转多于最优平凡排序。
+因此，对于能复核五分之一回答的服务，仅依赖目标模型的筛查可以找出未知迁移攻击将翻转的回答中的大约一半。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/capture.pdf}
+\caption{按分数顺序复核给定比例的 (a) 影像或 (b) 问题—图像对时捕获的迁移翻转比例（$24$ 个跨编码器配对的中位数，EarthVQA，$16/255$）。阴影带：秩平均和基线在各配对间的四分位距。
+点线：随机顺序。竖线标出 $20\%$ 的复核预算。}
+\label{fig:capture}
+\end{figure*}
+
+\subsubsection{遥感因素}
+城市场景比农村场景更脆弱：在 $24$ 个配对中的 \jUrbanPos{} 个上城市影像的平均翻转率高于农村影像，其中 \jUrbanSig{} 个的区间大于零（差值中位数 \jUrbanDiff），
+两个分数对城市影像的排序也更好（MS 的 $|\rho_S|$ 中位数在城市场景为 \jRhoThreeUrban、农村场景为 \jRhoThreeRural；NP 为 \jRhoFourUrban{} 对 \jRhoFourRural；图~\ref{fig:rs}a、b）。
+由掩膜得到的土地覆盖组成与翻转率只有弱相关：与类别分布熵的 $\rho_S$ 中位数为 \jLcEntropy，与类别数为 \jLcClasses，与建筑和道路目标数分别为 \jLcBuilding{} 和 \jLcRoad。
+基础判断问题比基于推理的判断问题翻转更频繁（中位数 \jFlipBasic{} 对 \jFlipReason），但干净裕度对推理判断问题翻转的排序更好（AUROC \jAucReason{} 对 \jAucBasic；图~\ref{fig:rs}c）。
+筛查不能推广到其他问题种类：在同一批影像的计数、面积区间和城乡问题上，编码器级攻击翻转了 \jSecFlipLo--\jSecFlipHi{} 的干净正确回答，但是/否分数与这些翻转基本无关
+（在 \jSecPairs{} 个配对上 $\rho_S$ 中位数为 \jSecRhoThree{} 和 \jSecRhoFour；图~\ref{fig:rs}d）。
+
+更粗的 GSD 主要增强了噪声探针（补充材料表~\ref{E-S-tab:gsd}）。把前 $300$ 幅评估影像降采样到 $0.6$ 和 $1.2$\,m，并在降采样后的影像上重新计算编码器级攻击，
+$12$ 个跨编码器配对的翻转率中位数从 $0.3$\,m 的 \kGsdOneFlip{} 升到 $1.2$\,m 的 \kGsdFourFlip，符号噪声探针的翻转率从 \kGsdOneRand{} 升到 \kGsdFourRand。
+NP 的 $|\rho_S|$ 中位数从 \kGsdOneFour{} 升到 \kGsdFourFour，而 MS 保持在 \kGsdOneThree{} 到 \kGsdTwoThree{} 之间，像素统计量和干净准确率不超过 \kGsdOneLap。
+在 $1.2$\,m 下，$256$ 像素的影像已接近或小于每个模型的输入尺寸，降采样不再把大部分噪声平均掉（第~\ref{subsec:scores}~节）。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rsfactors.pdf}
+\caption{遥感因素（事后分析；EarthVQA 评估集，$16/255$，跨编码器配对）。(a) 各配对在农村和城市场景上的平均翻转率；实心圆：差值的 $95\%$ 区间大于零。(b) 农村和城市场景内 TFS 分数与翻转率的绝对秩相关。
+(c) 负干净裕度对基础判断和推理判断问题翻转的 AUROC 中位数。(d) 是/否分数及是/否翻转率与同一影像计数、面积区间和城乡问题翻转率的秩相关（编码器级配对；横条：中位数）。}
+\label{fig:rs}
+\end{figure*}
+
+\subsubsection{筛查的机理与边界}
+\label{subsec:mechanism}
+每个目标模型都先对 $1024^2$ 的 EarthVQA 影像下采样，这会去掉探针中的大部分符号噪声：其均方根值从 $16$ 个灰度级降到 $448^2$ 时的 \nRmsRandFourFourEight{} 和
+$224^2$ 时的 \nRmsRandTwoTwoFour，而更平滑的攻击扰动在 $224^2$ 时保留了 \nEnergyTwoTwoFourQwen--\nEnergyTwoTwoFourEva{} 的能量（图~\ref{fig:controls}a）。
+匹配替代扰动保留了每个攻击扰动的强度和频谱、但没有保留其空间结构，它们翻转了跨编码器攻击所翻转回答中的很大一部分（图~\ref{fig:controls}b）：
+比值 $y_{\mathrm{sur}}/y$ 在 \nSurShareLo{} 到 \nSurShareHi{} 之间，中位数为 \nSurShareMedian。NP 与替代扰动翻转率相关（$\rho_S$ \nFfourSurLo--\nFfourSurHi），
+但与攻击相对其替代扰动的超出量没有正相关（\nFfourExLo{} 到 \nFfourExHi），MS 同样与超出量无关（图~\ref{fig:controls}c）。方差分解给出一致的结论：
+跨编码器翻转率中由所有源共享的影像成分解释了 \nShareImgLo--\nShareImgHi{} 的方差，唯一可能反映对齐的源特定成分解释了 \nShareSrcLo--\nShareSrcHi{}（补充材料表~\ref{E-S-tab:decomp}）。
+按式~(\ref{eq:firstorder})，两个分数度量的是目标模型的裕度和敏感性，它们为攻击及其替代扰动所共有，而不是源特定的对齐。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/controls.pdf}
+\caption{匹配对照（事后分析；EarthVQA 前 $600$ 幅评估影像，端到端攻击为前 $300$ 幅）。(a) $1024^2$ 影像缩放后到达模型输入的扰动均方根值：编码器级攻击（实线）、其匹配替代扰动（点线）和符号噪声探针。
+(b) 各跨编码器配对在攻击和替代扰动下的平均翻转率（圆：编码器级；三角：端到端）；对角线表示没有对抗超出量。(c) 三次抽样的噪声探针分数 NP 与替代扰动翻转率及攻击相对替代扰动超出量的秩相关。}
+\label{fig:controls}
+\end{figure*}
+
+当攻击者使用目标模型自身的编码器族时，对齐起主导作用。除 MiniGPT-v2 外，每个目标模型的同编码器迁移都大于跨编码器迁移，高出 $+0.116$（Qwen2-VL）到 $+0.396$（InstructBLIP；
+图~\ref{fig:d1}），同编码器配对中攻击相对其替代扰动的超出量为 \nSameExSurLo{} 到 \nSameExSurHi。在 \kSePairs{} 个同编码器配对中，在校准集上选择并使用冻结的判定规则（事后分析），
+MS 在 \kSeSThree{} 个、NP 在 \kSeSFour{} 个配对上判为优于，分别在 \kSeNThree{} 个和 \kSeNFour{} 个配对上判为无增量（$|\rho_S|$ 中位数 \kSeRhoThree{} 和 \kSeRhoFour，最优基线为 \kSeRhoB）；
+为优于的配对包括两个 MiniGPT-v2 配对，其 $448^2$ 输入不同于其 EVA 源的 $224^2$ 输入。以固定的 $224^2$、$448^2$ 和 $672^2$ 输入查询 Qwen2-VL 证实，
+输入几何的不匹配会消除大部分同编码器优势（补充材料表~\ref{E-S-tab:resolution}）。迁移增强攻击也会增加对齐：MI-DI 在全部 \nMiCross{} 个跨编码器配对上提高了翻转率（中位数 \nMiGainMedian），
+NP 与翻转的相关从 PGD 下的中位数 \nMiRhoPgdMedian{} 降到 \nMiRhoMiMedian{}（补充材料表~\ref{E-S-tab:enhanced}）。因此，TFS 能筛查所测强度的跨编码器迁移攻击，
+而不能筛查来自部署模型自身编码器族的攻击。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/d1_heatmap.pdf}
+\caption{EarthVQA 评估集上 $16/255$ 和 $4/255$ 时每个源—目标组合的平均影像级翻转率。加框单元：源与目标共享视觉编码器；对端到端攻击，这包括在设计问题上被攻击、
+在不相交问题上评估的源 VLM 本身。所有影像自助法区间的半宽都小于 $0.02$。}
+\label{fig:d1}
+\end{figure*}

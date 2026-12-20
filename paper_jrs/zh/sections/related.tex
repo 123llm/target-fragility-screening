@@ -1,0 +1,42 @@
+% ============================================================================================================
+% 二、相关工作（三条研究线索；每条以与本文的区别结尾）。（英文版 ../../sections/related.tex 的译文）
+% ============================================================================================================
+\section{相关工作}
+\label{sec:related}
+
+\subsection{遥感 VQA 与视觉-语言模型}
+\label{subsec:rel-vqa}
+
+深度学习已成为遥感影像解译的标准工具 \citep{Zhu2017DLRS,Yuan2020DLEnvRS}。遥感 VQA 始于 RSVQA，该数据集由 Sentinel-2 影像和航空影像构建，
+问题由 OpenStreetMap 生成 \citep{Lobry2020RSVQA,Lobry2021RSVQABEN}；此后的专用模型改进了影像与问题的融合
+\citep{Zheng2022MAIN,Yuan2022Curriculum,Bazi2022BiModal}。EarthVQA 加入了针对 LoveDA 数据集中高分辨率城市与农村场景的关系类问题
+\citep{Wang2024EarthVQA,Wang2024EarthVQANet}，RSVQA 模型对问题措辞的鲁棒性也已得到研究 \citep{Zhao2025RobustRSVQA}。
+RemoteCLIP \citep{Liu2024RemoteCLIP} 和 GeoRSCLIP \citep{Zhang2024RS5M} 等对比学习模型，以及 GeoChat \citep{Hu2023GeoChat}、EarthGPT \citep{Zhang2024EarthGPT}、
+SkyEyeGPT \citep{Zhan2025SkyEyeGPT}、RSGPT \citep{Hu2025RSGPT}、LHRS-Bot \citep{Muhtar2024LHRSBot,Li2024LHRSBotNova}、VHM \citep{Pang2025VHM} 和 EarthDial
+\citep{Soni2025EarthDial} 等对话式 VLM，把开放式问答带入了对地观测；VHM 用关于不存在目标的问题进行训练，以减弱回答“是”的倾向 \citep{Pang2025VHM}。
+VRSBench 等基准衡量它们的准确率 \citep{Li2024VRSBench,Li2024VLMRSReview}。这一方向的工作衡量的是这些模型对干净问题回答得有多好；
+TFS 衡量的是其正确回答中哪些可被攻击者翻转。
+
+\subsection{遥感中的对抗扰动及其向 VLM 的迁移}
+\label{subsec:rel-adv}
+
+遥感场景分类器易受不可察觉扰动和通用扰动的影响 \citep{Xu2021ThreatRS,Chen2021EmpiricalRS,Xu2022UAERS,Ai2021RSPerturbation}，
+攻击也已被用于高光谱、SAR 和航空目标检测模型 \citep{Xu2021SACNet,Li2021SARAdv,Lian2022AerialPatch}；地学与遥感人工智能的安全问题已有综述 \citep{Xu2023AISecurityRS}，
+基于扩散模型的净化等防御方法也已被提出 \citep{Yu2024DiffusionDefense}。对抗样本可在独立训练的网络之间迁移 \citep{Szegedy2014Intriguing,Liu2017Delving,Madry2018PGD}，
+动量、输入多样性及相关优化器能使平均迁移更强
+\citep{Dong2018MIFGSM,Xie2019DIFGSM,Dong2019TIFGSM,Lin2020NISIM,Wang2021VMI,Wu2020SGM,Wang2023BPA}。对 VLM，在开源模型上
+\citep{Zhao2023AttackVLM,Schlarmann2023AdversarialMM,Zhang2024AnyAttack,Wang2024InstructTA,Liu2026PRTransfer}、在其共享视觉编码器上
+\citep{Gao2024BreakVisualPerception,Mei2025VEAttack,Mei2026PAAttack} 以及在遥感 VLM 上 \citep{Fu2026GeoThreat} 构造的扰动都已被证实能够迁移，
+迁移的大小在很大程度上取决于模型配对 \citep{Schlarmann2024RobustCLIP,Schaeffer2024Failures,Malik2026Investigating}。
+这些研究报告的是攻击平均而言迁移的频率；TFS 则在攻击之前预测它将翻转给定部署模型的哪些问题—图像对。
+
+\subsection{可迁移性预测与不可靠回答的标记}
+\label{subsec:rel-pred}
+
+可迁移性已被与源模型的梯度对齐和复杂度 \citep{Demontis2019Why}、源—目标相似性 \citep{Liang2021Uncovering,Klause2025NetworkSimilarity}
+以及特征的谱分量 \citep{Zhang2025DISCO} 联系起来；对抗样本还可以用攻击它们的替代集成按可迁移性排序 \citep{Levy2024Ranking}。
+有观点认为，某个样本能否迁移到特定黑盒目标难以预测 \citep{Katzir2022Who}，可迁移性评估本身也可能不可靠 \citep{Mao2022TransferAttacksRevisited,Yu2023ReliableEval}。
+另一方面，模型的置信度可以标记其可能的错误 \citep{Hendrycks2017Baseline,Guo2017Calibration,Geifman2017Selective}，
+对随机噪声、常见图像退化和对抗扰动的鲁棒性彼此相关 \citep{Fawzi2016Robustness,Gilmer2019Noise,Cohen2019Smoothing,Hendrycks2019Corruptions}。
+可迁移性预测器需要源模型或被攻击的影像，置信度和噪声分数则被用于标记干净样本上的错误；TFS 用目标侧的置信度和噪声响应在攻击之前对迁移风险排序，
+并在冻结协议下与源侧预测器进行对比检验。
